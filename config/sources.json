@@ -240,6 +240,18 @@
         {
           "url": "https://news.google.com/rss/search?q=site:reuters.com+when:2d&hl=en-US&gl=US&ceid=US:en",
           "category": "top"
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=site:reuters.com/business+when:2d&hl=en-US&gl=US&ceid=US:en",
+          "category": "business"
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=site:reuters.com/sports+when:2d&hl=en-US&gl=US&ceid=US:en",
+          "category": "sport"
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=site:reuters.com/science+when:3d&hl=en-US&gl=US&ceid=US:en",
+          "category": "science"
         }
       ]
     },
@@ -279,6 +291,18 @@
         {
           "url": "https://www.bug.hr/rss",
           "category": "tech"
+        },
+        {
+          "url": "https://www.bug.hr/rss/biznis",
+          "category": "business"
+        },
+        {
+          "url": "https://www.bug.hr/rss/znanost",
+          "category": "science"
+        },
+        {
+          "url": "https://www.bug.hr/rss/sport",
+          "category": "sport"
         }
       ]
     },
@@ -292,6 +316,10 @@
         {
           "url": "https://www.057info.hr/feed/",
           "category": "top"
+        },
+        {
+          "url": "https://www.057info.hr/sport/feed/",
+          "category": "sport"
         }
       ],
       "only": [

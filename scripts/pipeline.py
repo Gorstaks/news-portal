@@ -166,6 +166,9 @@ def fetch(cfg, per_feed):
             key = f"{ed_id}|{link}" if src.get("google_local") else link
             aid = hashlib.sha1(key.encode()).hexdigest()[:16]
             if aid in items:
+                # a source's general feed and its section feeds overlap; the later, more specific feed decides
+                if items[aid]["source"] == src["id"]:
+                    items[aid]["category"] = category
                 continue
             items[aid] = {
                 "id": aid,

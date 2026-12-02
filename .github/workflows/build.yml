@@ -2,7 +2,7 @@ name: Fetch, translate, build, deploy
 
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "17 * * * *"
   push:
     branches: [main]
   workflow_dispatch:

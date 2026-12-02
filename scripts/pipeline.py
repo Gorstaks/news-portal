@@ -24,7 +24,8 @@ OUT = ROOT / "data" / "articles.json"
 EXPIRED = ROOT / "data" / "expired.jsonl"
 MAX_AGE = timedelta(days=3)  # how long an article is listed on the front pages
 ARCHIVE_AGE = timedelta(days=28)  # how long it stays on the site; after that it goes to a GitHub release
-GNEWS_PER_FEED = 10
+GNEWS_PER_FEED = 15
+GNEWS_SPORT_PER_FEED = 35  # sport gets more room
 SUMMARY_CHARS = 1000  # feeds send short teasers; show them whole, cap only as a safety net
 NLLB = {
     "en": "eng_Latn", "es": "spa_Latn", "pt": "por_Latn", "fr": "fra_Latn", "de": "deu_Latn", "it": "ita_Latn",
@@ -104,7 +105,8 @@ def feed_jobs(cfg, per_feed):
                 for category, topic in src["topics"].items():
                     url = (f"https://news.google.com/rss/headlines/section/topic/{topic}?{ed['gn']}" if topic
                            else f"https://news.google.com/rss?{ed['gn']}")
-                    jobs.append((src, url, category, ed_id, ed["lang"], GNEWS_PER_FEED))
+                    limit = GNEWS_SPORT_PER_FEED if category == "sport" else GNEWS_PER_FEED
+                    jobs.append((src, url, category, ed_id, ed["lang"], limit))
             continue
         for feed in src["feeds"]:
             jobs.append((src, feed["url"], feed["category"], src["edition"], src["lang"], per_feed))

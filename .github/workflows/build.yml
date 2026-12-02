@@ -2,6 +2,7 @@ name: Fetch, translate, build, deploy
 
 on:
   schedule:
+    # hourly at minute 17 UTC (best-effort, GitHub may delay runs)
     - cron: "17 * * * *"
   push:
     branches: [main]

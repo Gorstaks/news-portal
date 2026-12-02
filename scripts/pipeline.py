@@ -97,6 +97,7 @@ def fetch(cfg, per_feed):
                     "published": pub.isoformat(),
                     "title": title,
                     "summary": "" if src.get("google") else short(clean(e.get("summary", "")), SUMMARY_CHARS),
+                    "only": src.get("only"),
                     "tr": {},
                 }
                 n += 1
@@ -252,6 +253,12 @@ def translate_body(translator, paras, src, tgt):
     for i, t in zip(owner, done):
         out[i] = f"{out[i]} {t}".strip()
     return [p for p in out if p]
+def wanted(a, lang, cfg):
+    """Articles limited to some editions are only translated into those editions' languages."""
+    only = a.get("only")
+    return not only or any(cfg["editions"][e]["lang"] == lang for e in only)
+
+
 def write_api(cfg, articles):
     """Write one public JSON file per edition, already localized, for the embed widget and third parties."""
     API_DIR.mkdir(parents=True, exist_ok=True)
@@ -260,6 +267,8 @@ def write_api(cfg, articles):
         lang = ed["lang"]
         rows = []
         for a in articles:
+            if a.get("only") and ed_id not in a["only"]:
+                continue
             if a["lang"] == lang:
                 t = a.get("norm") or {"title": a["title"], "summary": a["summary"]}
                 translated = False
@@ -325,7 +334,7 @@ def main():
         if args.limit:
             pending = pending[: args.limit]
         for tgt in langs:
-            todo = [a for a in pending if a["lang"] != tgt and tgt not in a["tr"]]
+            todo = [a for a in pending if a["lang"] != tgt and tgt not in a["tr"] and wanted(a, tgt, cfg)]
             for src in {a["lang"] for a in todo}:
                 group = [a for a in todo if a["lang"] == src]
                 titles = translator.run([a["title"] for a in group], src, tgt)

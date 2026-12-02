@@ -19,6 +19,8 @@ export type Article = {
   tr: Partial<Record<Lang, { title: string; summary: string; body?: string[] }>>;
   /** Same-language rewrite into standard Croatian, for Croatian sources. */
   norm?: { title: string; summary: string };
+  /** When set, the article appears only in these editions. */
+  only?: string[] | null;
 };
 
 export type Config = {
@@ -72,6 +74,7 @@ export function forEdition(editionId: string, category: string | null) {
   const lang = cfg.editions[editionId].lang;
   const all = getArticles().articles
     .filter((a) => !category || a.category === category)
+    .filter((a) => !a.only || a.only.includes(editionId))
     .map((a) => localize(a, lang))
     // hide foreign stories that have no translation yet
     .filter((a) => a.edition === editionId || a.lang === lang || a.translated);

@@ -13,12 +13,12 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
+    # build and deploy take turns across runs; the waiting job at the end does not hold this lock
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -81,6 +81,9 @@ jobs:
 
   deploy:
     needs: build
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -88,3 +91,34 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Runs started by schedule or by hand keep themselves going: count down an hour, then start the next run.
+  # Pushes build once and do not chain. Cancelling a run stops the chain; the hourly cron restarts it.
+  loop:
+    needs: deploy
+    if: ${{ !cancelled() && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Count down one hour
+        run: |
+          for left in 60 55 50 45 40 35 30 25 20 15 10 5; do
+            echo "next run in $left min"
+            sleep 300
+          done
+      - name: Start the next run
+        run: |
+          # another run (cron or manual) may already be going; then it carries the chain
+          others=$(gh run list --workflow build.yml --limit 20 --json databaseId,status,event \
+            --jq '[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status != "completed") | select(.event != "push")] | length')
+          if [ "$others" -gt 0 ]; then
+            echo "$others other run(s) active, not starting another"
+          else
+            gh workflow run build.yml --ref main
+          fi

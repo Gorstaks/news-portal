@@ -133,6 +133,53 @@ class Translator:
         return out
 
 
+GT_URL = "https://translate.googleapis.com/translate_a/single"
+
+
+def google_sr_to_hr(text: str) -> str:
+    """Rewrite text into standard Croatian via Google Translate's free endpoint (Serbian source)."""
+    import urllib.parse
+    import urllib.request
+
+    q = urllib.parse.urlencode({"client": "gtx", "sl": "sr", "tl": "hr", "dt": "t", "q": text})
+    req = urllib.request.Request(f"{GT_URL}?{q}", headers={"User-Agent": BROWSER_UA})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.loads(r.read().decode("utf-8"))
+    return "".join(seg[0] for seg in data[0] if seg and seg[0])
+
+
+def normalize_croatian(items, max_new=400, delay=0.3):
+    """Replace Serbian words and ekavica in Croatian-source articles with standard Croatian.
+
+    Results are cached in a["norm"]. On any failure the article keeps its original text,
+    and after repeated failures the step stops for this run (the endpoint may be rate-limiting).
+    """
+    todo = [a for a in items.values() if a["lang"] == "hr" and "norm" not in a][:max_new]
+    done = failures = 0
+    for a in todo:
+        try:
+            if a["summary"]:
+                out = google_sr_to_hr(a["title"] + "\n" + a["summary"])
+                title, _, summary = out.partition("\n")
+                if not summary.strip():  # newline lost, translate separately
+                    title = google_sr_to_hr(a["title"])
+                    summary = google_sr_to_hr(a["summary"])
+            else:
+                title, summary = google_sr_to_hr(a["title"]), ""
+            if title.strip():
+                a["norm"] = {"title": title.strip(), "summary": summary.strip()}
+                done += 1
+            failures = 0
+        except Exception as ex:
+            failures += 1
+            print(f"! normalize failed ({ex})")
+            if failures >= 5:
+                print("! too many failures, keeping original Croatian text for the rest")
+                break
+        time.sleep(delay)
+    print(f"normalized {done} Croatian articles ({len(todo) - done} kept original)")
+
+
 def write_api(cfg, articles):
     """Write one public JSON file per edition, already localized, for the embed widget and third parties."""
     API_DIR.mkdir(parents=True, exist_ok=True)
@@ -142,7 +189,7 @@ def write_api(cfg, articles):
         rows = []
         for a in articles:
             if a["lang"] == lang:
-                t = {"title": a["title"], "summary": a["summary"]}
+                t = a.get("norm") or {"title": a["title"], "summary": a["summary"]}
                 translated = False
             elif lang in a["tr"]:
                 t = a["tr"][lang]
@@ -174,6 +221,7 @@ def main():
     ap.add_argument("--no-translate", action="store_true")
     ap.add_argument("--per-feed", type=int, default=12)
     ap.add_argument("--limit", type=int, default=0, help="translate at most N articles (testing)")
+    ap.add_argument("--no-normalize", action="store_true", help="skip Croatian standardization")
     args = ap.parse_args()
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -184,6 +232,11 @@ def main():
         for old in json.loads(OUT.read_text(encoding="utf-8")).get("articles", []):
             if old["id"] in items:
                 items[old["id"]]["tr"] = old.get("tr", {})
+                if "norm" in old:
+                    items[old["id"]]["norm"] = old["norm"]
+
+    if not args.no_normalize:
+        normalize_croatian(items)
 
     if not args.no_translate:
         translator = Translator(Path(args.model))

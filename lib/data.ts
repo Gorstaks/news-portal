@@ -15,6 +15,8 @@ export type Article = {
   title: string;
   summary: string;
   tr: Partial<Record<Lang, { title: string; summary: string }>>;
+  /** Same-language rewrite into standard Croatian, for Croatian sources. */
+  norm?: { title: string; summary: string };
 };
 
 export type Config = {
@@ -39,7 +41,10 @@ export type View = Article & { shownTitle: string; shownSummary: string; transla
 
 /** Localize an article for the given language. Falls back to the original text if no translation exists. */
 export function localize(a: Article, lang: Lang): View {
-  if (a.lang === lang) return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };
+  if (a.lang === lang) {
+    const n = a.norm;
+    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, translated: false };
+  }
   const t = a.tr[lang];
   if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, translated: true };
   return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };

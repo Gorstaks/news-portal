@@ -20,6 +20,8 @@ MAX_AGE = timedelta(days=3)
 SUMMARY_CHARS = 280
 NLLB = {"en": "eng_Latn", "hr": "hrv_Latn", "fr": "fra_Latn", "de": "deu_Latn"}
 UA = "Mozilla/5.0 (compatible; TrachNewsBot/1.0; +https://trach.info)"
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+API_DIR = ROOT / "public" / "api"
 TAG = re.compile(r"<[^>]+>")
 
 
@@ -60,7 +62,7 @@ def fetch(cfg, per_feed):
     for src in cfg["sources"]:
         for feed in src["feeds"]:
             try:
-                d = feedparser.parse(feed["url"], agent=UA)
+                d = feedparser.parse(feed["url"], agent=BROWSER_UA if src.get("browser_ua") else UA)
             except Exception as ex:  # one bad feed must not stop the run
                 print(f"! {feed['url']}: {ex}")
                 continue
@@ -68,6 +70,11 @@ def fetch(cfg, per_feed):
             for e in d.entries:
                 link = e.get("link")
                 title = clean(e.get("title", ""))
+                if src.get("google"):
+                    # Google News appends " - Publisher" to titles and has no real summary
+                    title = re.sub(r"\s+-\s+" + re.escape(src["name"]) + r"$", "", title)
+                    if title.strip().upper() == src["name"].upper():
+                        continue
                 if not link or not title:
                     continue
                 pub = min(published_of(e), now)
@@ -87,7 +94,7 @@ def fetch(cfg, per_feed):
                     "image": image_of(e),
                     "published": pub.isoformat(),
                     "title": title,
-                    "summary": short(clean(e.get("summary", "")), SUMMARY_CHARS),
+                    "summary": "" if src.get("google") else short(clean(e.get("summary", "")), SUMMARY_CHARS),
                     "tr": {},
                 }
                 n += 1
@@ -124,6 +131,41 @@ class Translator:
                     pieces = pieces[1:]
                 out.append(self.sp.decode(pieces).strip())
         return out
+
+
+def write_api(cfg, articles):
+    """Write one public JSON file per edition, already localized, for the embed widget and third parties."""
+    API_DIR.mkdir(parents=True, exist_ok=True)
+    generated = datetime.now(timezone.utc).isoformat()
+    for ed_id, ed in cfg["editions"].items():
+        lang = ed["lang"]
+        rows = []
+        for a in articles:
+            if a["lang"] == lang:
+                t = {"title": a["title"], "summary": a["summary"]}
+                translated = False
+            elif lang in a["tr"]:
+                t = a["tr"][lang]
+                translated = True
+            else:
+                continue
+            rows.append(
+                {
+                    "id": a["id"],
+                    "title": t["title"],
+                    "summary": t["summary"],
+                    "url": a["url"],
+                    "image": a["image"],
+                    "source": a["sourceName"],
+                    "category": a["category"],
+                    "published": a["published"],
+                    "local": a["edition"] == ed_id,
+                    "translated": translated,
+                    "originalLang": a["lang"],
+                }
+            )
+        doc = {"edition": ed_id, "name": ed["name"], "lang": lang, "generated": generated, "articles": rows[:200]}
+        (API_DIR / f"{ed_id}.json").write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
 
 
 def main():
@@ -170,8 +212,10 @@ def main():
         ),
         encoding="utf-8",
     )
+    write_api(cfg, articles)
     print(f"wrote {len(articles)} articles")
 
 
 if __name__ == "__main__":
     main()
+

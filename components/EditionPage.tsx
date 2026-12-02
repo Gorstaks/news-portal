@@ -63,7 +63,9 @@ export default function EditionPage({ edition, category }: { edition: string; ca
         )}
       </main>
 
-      <footer className="site wrap">{ui.footer}</footer>
+      <footer className="site wrap">
+        {ui.footer} <Link href="/widget/">Embed</Link> · <a href={`/api/${edition}.json`}>JSON</a>
+      </footer>
     </>
   );
 }

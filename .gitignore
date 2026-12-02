@@ -7,3 +7,4 @@ data/
 __pycache__/
 next-env.d.ts
 *.tsbuildinfo
+public/api/

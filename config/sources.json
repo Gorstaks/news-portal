@@ -68,17 +68,17 @@
       "gn": "hl=en-PH&gl=PH&ceid=PH:en"
     },
     "in": {
-      "name": "????",
+      "name": "भारत",
       "lang": "hi",
       "gn": "hl=hi&gl=IN&ceid=IN:hi"
     },
     "es": {
-      "name": "Espa?a",
+      "name": "España",
       "lang": "es",
       "gn": "hl=es&gl=ES&ceid=ES:es"
     },
     "mx": {
-      "name": "M?xico",
+      "name": "México",
       "lang": "es",
       "gn": "hl=es-419&gl=MX&ceid=MX:es-419"
     },
@@ -98,7 +98,7 @@
       "gn": "hl=es-419&gl=CL&ceid=CL:es-419"
     },
     "pe": {
-      "name": "Per?",
+      "name": "Perú",
       "lang": "es",
       "gn": "hl=es-419&gl=PE&ceid=PE:es-419"
     },
@@ -133,7 +133,7 @@
       "gn": "hl=de&gl=DE&ceid=DE:de"
     },
     "at": {
-      "name": "?sterreich",
+      "name": "Österreich",
       "lang": "de",
       "gn": "hl=de&gl=AT&ceid=AT:de"
     },
@@ -158,47 +158,47 @@
       "gn": "hl=pl&gl=PL&ceid=PL:pl"
     },
     "ru": {
-      "name": "??????",
+      "name": "Россия",
       "lang": "ru",
       "gn": "hl=ru&gl=RU&ceid=RU:ru"
     },
     "ua": {
-      "name": "???????",
+      "name": "Україна",
       "lang": "uk",
       "gn": "hl=uk&gl=UA&ceid=UA:uk"
     },
     "tr": {
-      "name": "T?rkiye",
+      "name": "Türkiye",
       "lang": "tr",
       "gn": "hl=tr&gl=TR&ceid=TR:tr"
     },
     "sa": {
-      "name": "????????",
+      "name": "السعودية",
       "lang": "ar",
       "gn": "hl=ar&gl=SA&ceid=SA:ar"
     },
     "eg": {
-      "name": "???",
+      "name": "مصر",
       "lang": "ar",
       "gn": "hl=ar&gl=EG&ceid=EG:ar"
     },
     "ae": {
-      "name": "????????",
+      "name": "الإمارات",
       "lang": "ar",
       "gn": "hl=ar&gl=AE&ceid=AE:ar"
     },
     "cn": {
-      "name": "??",
+      "name": "中国",
       "lang": "zh",
       "gn": "hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
     },
     "jp": {
-      "name": "??",
+      "name": "日本",
       "lang": "ja",
       "gn": "hl=ja&gl=JP&ceid=JP:ja"
     },
     "kr": {
-      "name": "????",
+      "name": "대한민국",
       "lang": "ko",
       "gn": "hl=ko&gl=KR&ceid=KR:ko"
     },

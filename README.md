@@ -9,8 +9,8 @@ Automatic, multilingual news portal. No ads, non-commercial.
 
 ## Sources
 
-- **Local news per country:** Google News top stories plus its business, technology, science and sport sections,
-  fetched for each edition in that country's language (`gn` parameters on each edition). Google News has no Croatian
+- **Local news per country:** Google News top stories plus its business, technology, science, sport and
+  entertainment (showbiz) sections plus a politics search, fetched for each edition in that country's language (`gn` parameters on each edition). Google News has no Croatian
   edition, so Croatia uses its own sources instead.
 - **Croatia only:** Kamenjar, 057info.
 - **Everyone, translated:** Reuters (via Google News search), The Hacker News, Bug.hr.

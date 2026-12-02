@@ -227,7 +227,9 @@
     "business",
     "tech",
     "science",
-    "sport"
+    "sport",
+    "politics",
+    "showbiz"
   ],
   "sources": [
     {
@@ -327,6 +329,27 @@
       ]
     },
     {
+      "id": "indexhr",
+      "name": "Index.hr",
+      "edition": "hr",
+      "lang": "hr",
+      "feeds": [
+        {
+          "url": "https://www.index.hr/rss/vijesti",
+          "category": "politics",
+          "match": "\\b(vlad[aeiu]|sabor|saborsk|premijer|ministar|ministr|HDZ|SDP|Plenkovi|Milanovi|predsjednik|izbor[ia]|strank|zastupnik|koalicij|oporb|Mo\u017eemo|Pantovčak|Banski dvori|EU\\b|Bruxelles|NATO)"
+        },
+        {
+          "url": "https://www.index.hr/rss/magazin",
+          "category": "showbiz",
+          "match": "\\b(zvijezd|pjeva\u010d|pjeva\u010dic|glumac|glumic|slavn|influenser|album|koncert|film|serij|vjen\u010danj|razvod|trudn|Instagram|\u017eurka)"
+        }
+      ],
+      "only": [
+        "hr"
+      ]
+    },
+    {
       "id": "gnews",
       "name": "Google News",
       "google_local": true,
@@ -335,7 +358,31 @@
         "business": "BUSINESS",
         "tech": "TECHNOLOGY",
         "science": "SCIENCE",
-        "sport": "SPORTS"
+        "sport": "SPORTS",
+        "showbiz": "ENTERTAINMENT"
+      },
+      "queries": {
+        "politics": {
+          "en": "politics",
+          "es": "política",
+          "pt": "política",
+          "fr": "politique",
+          "de": "Politik",
+          "it": "politica",
+          "nl": "politiek",
+          "pl": "polityka",
+          "ru": "политика",
+          "uk": "політика",
+          "tr": "siyaset",
+          "ar": "سياسة",
+          "hi": "राजनीति",
+          "zh": "政治",
+          "ja": "政治",
+          "ko": "정치",
+          "id": "politik",
+          "sr": "politika",
+          "sl": "politika"
+        }
       }
     }
   ],

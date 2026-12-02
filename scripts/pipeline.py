@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import feedparser
 
@@ -106,10 +106,17 @@ def feed_jobs(cfg, per_feed):
                     url = (f"https://news.google.com/rss/headlines/section/topic/{topic}?{ed['gn']}" if topic
                            else f"https://news.google.com/rss?{ed['gn']}")
                     limit = GNEWS_SPORT_PER_FEED if category == "sport" else GNEWS_PER_FEED
-                    jobs.append((src, url, category, ed_id, ed["lang"], limit))
+                    jobs.append((src, url, category, ed_id, ed["lang"], limit, None))
+                # topics without a Google News section (politics) are a search for one word in the edition's language
+                for category, words in src.get("queries", {}).items():
+                    word = words.get(ed["lang"])
+                    if word:
+                        url = f"https://news.google.com/rss/search?q={quote(word)}+when:2d&{ed['gn']}"
+                        jobs.append((src, url, category, ed_id, ed["lang"], GNEWS_PER_FEED, None))
             continue
         for feed in src["feeds"]:
-            jobs.append((src, feed["url"], feed["category"], src["edition"], src["lang"], per_feed))
+            match = re.compile(feed["match"], re.I) if feed.get("match") else None
+            jobs.append((src, feed["url"], feed["category"], src["edition"], src["lang"], per_feed, match))
     return jobs
 
 
@@ -139,7 +146,7 @@ def fetch(cfg, per_feed):
         parsed = list(pool.map(get, jobs))
     items = {}
     skipped_paywall = 0
-    for (src, url, category, ed_id, lang, limit), d in zip(jobs, parsed):
+    for (src, url, category, ed_id, lang, limit, match), d in zip(jobs, parsed):
         if d is None:
             continue
         google = src.get("google") or src.get("google_local")
@@ -161,6 +168,8 @@ def fetch(cfg, per_feed):
                     continue
             if not link or not title:
                 continue
+            if match and not match.search(title + " " + clean(e.get("summary", ""))):
+                continue  # general feed used for one category: keep only the stories that fit it
             pub = min(published_of(e), now)
             if now - pub > MAX_AGE:
                 continue

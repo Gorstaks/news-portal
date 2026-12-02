@@ -33,7 +33,7 @@ export default function WidgetPage() {
           <code>jp</code> (40 countries, see the edition menu). If omitted, the visitor&apos;s edition is detected.
         </li>
         <li>
-          <code>category</code>: <code>business</code>, <code>tech</code>, <code>science</code>, <code>sport</code>.
+          <code>category</code>: <code>business</code>, <code>tech</code>, <code>science</code>, <code>sport</code>, <code>politics</code>, <code>showbiz</code>.
           Omit for all.
         </li>
         <li>

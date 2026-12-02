@@ -60,6 +60,8 @@ def fetch(cfg, per_feed):
     now = datetime.now(timezone.utc)
     items = {}
     for src in cfg["sources"]:
+        if src.get("paywalled"):
+            continue  # do not list or link to paid content
         for feed in src["feeds"]:
             try:
                 d = feedparser.parse(feed["url"], agent=BROWSER_UA if src.get("browser_ua") else UA)

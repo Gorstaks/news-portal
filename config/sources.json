@@ -126,6 +126,7 @@
     {
       "id": "lemonde",
       "name": "Le Monde",
+      "paywalled": true,
       "edition": "fr",
       "lang": "fr",
       "feeds": [

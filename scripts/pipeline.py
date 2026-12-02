@@ -1,0 +1,177 @@
+"""Fetch RSS feeds, translate headlines/summaries with NLLB (CTranslate2), write data/articles.json.
+
+Usage: python scripts/pipeline.py [--model models/nllb] [--no-translate] [--per-feed 12]
+"""
+import argparse
+import hashlib
+import html
+import json
+import re
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import feedparser
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config" / "sources.json"
+OUT = ROOT / "data" / "articles.json"
+MAX_AGE = timedelta(days=3)
+SUMMARY_CHARS = 280
+NLLB = {"en": "eng_Latn", "hr": "hrv_Latn", "fr": "fra_Latn", "de": "deu_Latn"}
+UA = "Mozilla/5.0 (compatible; TrachNewsBot/1.0; +https://trach.info)"
+TAG = re.compile(r"<[^>]+>")
+
+
+def clean(text: str) -> str:
+    text = html.unescape(TAG.sub(" ", text or ""))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def short(text: str, n: int) -> str:
+    if len(text) <= n:
+        return text
+    cut = text[:n].rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:.-") + "…"
+
+
+def image_of(e) -> str:
+    for key in ("media_content", "media_thumbnail"):
+        for m in e.get(key, []) or []:
+            if m.get("url"):
+                return m["url"]
+    for l in e.get("links", []) or []:
+        if l.get("rel") == "enclosure" and str(l.get("type", "")).startswith("image"):
+            return l.get("href", "")
+    m = re.search(r'<img[^>]+src="([^"]+)"', e.get("summary", "") or "")
+    return m.group(1) if m else ""
+
+
+def published_of(e) -> datetime:
+    t = e.get("published_parsed") or e.get("updated_parsed")
+    if t:
+        return datetime(*t[:6], tzinfo=timezone.utc)
+    return datetime.now(timezone.utc)
+
+
+def fetch(cfg, per_feed):
+    now = datetime.now(timezone.utc)
+    items = {}
+    for src in cfg["sources"]:
+        for feed in src["feeds"]:
+            try:
+                d = feedparser.parse(feed["url"], agent=UA)
+            except Exception as ex:  # one bad feed must not stop the run
+                print(f"! {feed['url']}: {ex}")
+                continue
+            n = 0
+            for e in d.entries:
+                link = e.get("link")
+                title = clean(e.get("title", ""))
+                if not link or not title:
+                    continue
+                pub = min(published_of(e), now)
+                if now - pub > MAX_AGE:
+                    continue
+                aid = hashlib.sha1(link.encode()).hexdigest()[:16]
+                if aid in items:
+                    continue
+                items[aid] = {
+                    "id": aid,
+                    "source": src["id"],
+                    "sourceName": src["name"],
+                    "edition": src["edition"],
+                    "lang": src["lang"],
+                    "category": feed["category"],
+                    "url": link,
+                    "image": image_of(e),
+                    "published": pub.isoformat(),
+                    "title": title,
+                    "summary": short(clean(e.get("summary", "")), SUMMARY_CHARS),
+                    "tr": {},
+                }
+                n += 1
+                if n >= per_feed:
+                    break
+            print(f"{n:3d} {feed['url']}")
+    return items
+
+
+class Translator:
+    def __init__(self, model_dir: Path):
+        import ctranslate2
+        import sentencepiece as spm
+
+        self.tr = ctranslate2.Translator(str(model_dir), device="cpu", compute_type="int8")
+        self.sp = spm.SentencePieceProcessor(str(model_dir / "sentencepiece.bpe.model"))
+
+    def run(self, texts, src, tgt, batch=16):
+        out = []
+        for i in range(0, len(texts), batch):
+            chunk = texts[i : i + batch]
+            toks = [[NLLB[src]] + self.sp.encode(t, out_type=str)[:200] + ["</s>"] for t in chunk]
+            res = self.tr.translate_batch(
+                toks,
+                target_prefix=[[NLLB[tgt]]] * len(chunk),
+                beam_size=2,
+                max_decoding_length=200,
+                repetition_penalty=1.2,
+                no_repeat_ngram_size=4,
+            )
+            for r in res:
+                pieces = r.hypotheses[0]
+                if pieces and pieces[0] == NLLB[tgt]:
+                    pieces = pieces[1:]
+                out.append(self.sp.decode(pieces).strip())
+        return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=str(ROOT / "models" / "nllb"))
+    ap.add_argument("--no-translate", action="store_true")
+    ap.add_argument("--per-feed", type=int, default=12)
+    ap.add_argument("--limit", type=int, default=0, help="translate at most N articles (testing)")
+    args = ap.parse_args()
+
+    cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    items = fetch(cfg, args.per_feed)
+
+    # reuse cached translations
+    if OUT.exists():
+        for old in json.loads(OUT.read_text(encoding="utf-8")).get("articles", []):
+            if old["id"] in items:
+                items[old["id"]]["tr"] = old.get("tr", {})
+
+    if not args.no_translate:
+        translator = Translator(Path(args.model))
+        langs = cfg["languages"]
+        started = time.time()
+        pending = sorted(items.values(), key=lambda a: a["published"], reverse=True)
+        if args.limit:
+            pending = pending[: args.limit]
+        for tgt in langs:
+            todo = [a for a in pending if a["lang"] != tgt and tgt not in a["tr"]]
+            for src in {a["lang"] for a in todo}:
+                group = [a for a in todo if a["lang"] == src]
+                titles = translator.run([a["title"] for a in group], src, tgt)
+                sums = translator.run([a["summary"] or "" for a in group], src, tgt)
+                for a, t, s in zip(group, titles, sums):
+                    a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else ""}
+                print(f"translated {len(group):3d} {src}->{tgt} ({time.time() - started:.0f}s)")
+
+    articles = sorted(items.values(), key=lambda a: a["published"], reverse=True)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(
+        json.dumps(
+            {"generated": datetime.now(timezone.utc).isoformat(), "articles": articles},
+            ensure_ascii=False,
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
+    print(f"wrote {len(articles)} articles")
+
+
+if __name__ == "__main__":
+    main()

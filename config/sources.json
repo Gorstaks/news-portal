@@ -1,270 +1,286 @@
 {
-    "languages":  [
-                      "en",
-                      "hr",
-                      "fr",
-                      "de"
-                  ],
-    "editions":  {
-                     "us":  {
-                                "name":  "United States",
-                                "lang":  "en"
-                            },
-                     "gb":  {
-                                "name":  "United Kingdom",
-                                "lang":  "en"
-                            },
-                     "hr":  {
-                                "name":  "Hrvatska",
-                                "lang":  "hr"
-                            },
-                     "fr":  {
-                                "name":  "France",
-                                "lang":  "fr"
-                            },
-                     "de":  {
-                                "name":  "Deutschland",
-                                "lang":  "de"
-                            }
-                 },
-    "categories":  [
-                       "top",
-                       "business",
-                       "tech",
-                       "science",
-                       "sport"
-                   ],
-    "sources":  [
-                    {
-                        "id":  "npr",
-                        "name":  "NPR",
-                        "edition":  "us",
-                        "lang":  "en",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://feeds.npr.org/1001/rss.xml",
-                                          "category":  "top"
-                                      },
-                                      {
-                                          "url":  "https://feeds.npr.org/1006/rss.xml",
-                                          "category":  "business"
-                                      },
-                                      {
-                                          "url":  "https://feeds.npr.org/1019/rss.xml",
-                                          "category":  "tech"
-                                      },
-                                      {
-                                          "url":  "https://feeds.npr.org/1007/rss.xml",
-                                          "category":  "science"
-                                      },
-                                      {
-                                          "url":  "https://feeds.npr.org/1055/rss.xml",
-                                          "category":  "sport"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "bbc",
-                        "name":  "BBC News",
-                        "edition":  "gb",
-                        "lang":  "en",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://feeds.bbci.co.uk/news/rss.xml",
-                                          "category":  "top"
-                                      },
-                                      {
-                                          "url":  "https://feeds.bbci.co.uk/news/business/rss.xml",
-                                          "category":  "business"
-                                      },
-                                      {
-                                          "url":  "https://feeds.bbci.co.uk/news/technology/rss.xml",
-                                          "category":  "tech"
-                                      },
-                                      {
-                                          "url":  "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
-                                          "category":  "science"
-                                      },
-                                      {
-                                          "url":  "https://feeds.bbci.co.uk/sport/rss.xml",
-                                          "category":  "sport"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "index",
-                        "name":  "Index.hr",
-                        "edition":  "hr",
-                        "lang":  "hr",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.index.hr/rss",
-                                          "category":  "top"
-                                      },
-                                      {
-                                          "url":  "https://www.index.hr/rss/vijesti-znanost",
-                                          "category":  "science"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "jutarnji",
-                        "name":  "Jutarnji list",
-                        "edition":  "hr",
-                        "lang":  "hr",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.jutarnji.hr/feed",
-                                          "category":  "top"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "lemonde",
-                        "name":  "Le Monde",
-                        "edition":  "fr",
-                        "lang":  "fr",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.lemonde.fr/rss/une.xml",
-                                          "category":  "top"
-                                      },
-                                      {
-                                          "url":  "https://www.lemonde.fr/economie/rss_full.xml",
-                                          "category":  "business"
-                                      },
-                                      {
-                                          "url":  "https://www.lemonde.fr/pixels/rss_full.xml",
-                                          "category":  "tech"
-                                      },
-                                      {
-                                          "url":  "https://www.lemonde.fr/sciences/rss_full.xml",
-                                          "category":  "science"
-                                      },
-                                      {
-                                          "url":  "https://www.lemonde.fr/sport/rss_full.xml",
-                                          "category":  "sport"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "france24",
-                        "name":  "France 24",
-                        "edition":  "fr",
-                        "lang":  "fr",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.france24.com/fr/rss",
-                                          "category":  "top"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "tagesschau",
-                        "name":  "Tagesschau",
-                        "edition":  "de",
-                        "lang":  "de",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.tagesschau.de/index~rss2.xml",
-                                          "category":  "top"
-                                      },
-                                      {
-                                          "url":  "https://www.tagesschau.de/wirtschaft/index~rss2.xml",
-                                          "category":  "business"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "dw",
-                        "name":  "Deutsche Welle",
-                        "edition":  "de",
-                        "lang":  "de",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://rss.dw.com/xml/rss-de-all",
-                                          "category":  "top"
-                                      },
-                                      {
-                                          "url":  "https://rss.dw.com/xml/rss-de-wissenschaft",
-                                          "category":  "science"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "reuters",
-                        "name":  "Reuters",
-                        "edition":  "us",
-                        "lang":  "en",
-                        "google":  true,
-                        "feeds":  [
-                                      {
-                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com+when:2d\u0026hl=en-US\u0026gl=US\u0026ceid=US:en",
-                                          "category":  "top"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "msn",
-                        "name":  "MSN",
-                        "edition":  "us",
-                        "lang":  "en",
-                        "google":  true,
-                        "feeds":  [
-                                      {
-                                          "url":  "https://news.google.com/rss/search?q=site:msn.com+when:2d\u0026hl=en-US\u0026gl=US\u0026ceid=US:en",
-                                          "category":  "top"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "hackernews",
-                        "name":  "The Hacker News",
-                        "edition":  "us",
-                        "lang":  "en",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://feeds.feedburner.com/TheHackersNews",
-                                          "category":  "tech"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "kamenjar",
-                        "name":  "Kamenjar",
-                        "edition":  "hr",
-                        "lang":  "hr",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://kamenjar.com/feed/",
-                                          "category":  "top"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "bughr",
-                        "name":  "Bug.hr",
-                        "edition":  "hr",
-                        "lang":  "hr",
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.bug.hr/rss",
-                                          "category":  "tech"
-                                      }
-                                  ]
-                    },
-                    {
-                        "id":  "057info",
-                        "name":  "057info",
-                        "edition":  "hr",
-                        "lang":  "hr",
-                        "browser_ua":  true,
-                        "feeds":  [
-                                      {
-                                          "url":  "https://www.057info.hr/feed/",
-                                          "category":  "top"
-                                      }
-                                  ]
-                    }
-                ]
+  "languages": [
+    "en",
+    "hr",
+    "fr",
+    "de"
+  ],
+  "editions": {
+    "us": {
+      "name": "United States",
+      "lang": "en"
+    },
+    "gb": {
+      "name": "United Kingdom",
+      "lang": "en"
+    },
+    "hr": {
+      "name": "Hrvatska",
+      "lang": "hr"
+    },
+    "fr": {
+      "name": "France",
+      "lang": "fr"
+    },
+    "de": {
+      "name": "Deutschland",
+      "lang": "de"
+    }
+  },
+  "categories": [
+    "top",
+    "business",
+    "tech",
+    "science",
+    "sport"
+  ],
+  "sources": [
+    {
+      "id": "npr",
+      "name": "NPR",
+      "edition": "us",
+      "lang": "en",
+      "feeds": [
+        {
+          "url": "https://feeds.npr.org/1001/rss.xml",
+          "category": "top"
+        },
+        {
+          "url": "https://feeds.npr.org/1006/rss.xml",
+          "category": "business"
+        },
+        {
+          "url": "https://feeds.npr.org/1019/rss.xml",
+          "category": "tech"
+        },
+        {
+          "url": "https://feeds.npr.org/1007/rss.xml",
+          "category": "science"
+        },
+        {
+          "url": "https://feeds.npr.org/1055/rss.xml",
+          "category": "sport"
+        }
+      ]
+    },
+    {
+      "id": "bbc",
+      "name": "BBC News",
+      "edition": "gb",
+      "lang": "en",
+      "feeds": [
+        {
+          "url": "https://feeds.bbci.co.uk/news/rss.xml",
+          "category": "top"
+        },
+        {
+          "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+          "category": "business"
+        },
+        {
+          "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+          "category": "tech"
+        },
+        {
+          "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+          "category": "science"
+        },
+        {
+          "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+          "category": "sport"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "name": "Index.hr",
+      "edition": "hr",
+      "lang": "hr",
+      "feeds": [
+        {
+          "url": "https://www.index.hr/rss",
+          "category": "top"
+        },
+        {
+          "url": "https://www.index.hr/rss/vijesti-znanost",
+          "category": "science"
+        },
+        {
+          "url": "https://www.index.hr/rss/sport",
+          "category": "sport"
+        }
+      ]
+    },
+    {
+      "id": "jutarnji",
+      "name": "Jutarnji list",
+      "edition": "hr",
+      "lang": "hr",
+      "feeds": [
+        {
+          "url": "https://www.jutarnji.hr/feed",
+          "category": "top"
+        }
+      ]
+    },
+    {
+      "id": "lemonde",
+      "name": "Le Monde",
+      "edition": "fr",
+      "lang": "fr",
+      "feeds": [
+        {
+          "url": "https://www.lemonde.fr/rss/une.xml",
+          "category": "top"
+        },
+        {
+          "url": "https://www.lemonde.fr/economie/rss_full.xml",
+          "category": "business"
+        },
+        {
+          "url": "https://www.lemonde.fr/pixels/rss_full.xml",
+          "category": "tech"
+        },
+        {
+          "url": "https://www.lemonde.fr/sciences/rss_full.xml",
+          "category": "science"
+        },
+        {
+          "url": "https://www.lemonde.fr/sport/rss_full.xml",
+          "category": "sport"
+        }
+      ]
+    },
+    {
+      "id": "france24",
+      "name": "France 24",
+      "edition": "fr",
+      "lang": "fr",
+      "feeds": [
+        {
+          "url": "https://www.france24.com/fr/rss",
+          "category": "top"
+        }
+      ]
+    },
+    {
+      "id": "tagesschau",
+      "name": "Tagesschau",
+      "edition": "de",
+      "lang": "de",
+      "feeds": [
+        {
+          "url": "https://www.tagesschau.de/index~rss2.xml",
+          "category": "top"
+        },
+        {
+          "url": "https://www.tagesschau.de/wirtschaft/index~rss2.xml",
+          "category": "business"
+        }
+      ]
+    },
+    {
+      "id": "dw",
+      "name": "Deutsche Welle",
+      "edition": "de",
+      "lang": "de",
+      "feeds": [
+        {
+          "url": "https://rss.dw.com/xml/rss-de-all",
+          "category": "top"
+        },
+        {
+          "url": "https://rss.dw.com/xml/rss-de-wissenschaft",
+          "category": "science"
+        }
+      ]
+    },
+    {
+      "id": "reuters",
+      "name": "Reuters",
+      "edition": "us",
+      "lang": "en",
+      "google": true,
+      "feeds": [
+        {
+          "url": "https://news.google.com/rss/search?q=site:reuters.com+when:2d&hl=en-US&gl=US&ceid=US:en",
+          "category": "top"
+        }
+      ]
+    },
+    {
+      "id": "msn",
+      "name": "MSN",
+      "edition": "us",
+      "lang": "en",
+      "google": true,
+      "feeds": [
+        {
+          "url": "https://news.google.com/rss/search?q=site:msn.com+when:2d&hl=en-US&gl=US&ceid=US:en",
+          "category": "top"
+        }
+      ]
+    },
+    {
+      "id": "hackernews",
+      "name": "The Hacker News",
+      "edition": "us",
+      "lang": "en",
+      "feeds": [
+        {
+          "url": "https://feeds.feedburner.com/TheHackersNews",
+          "category": "tech"
+        }
+      ]
+    },
+    {
+      "id": "kamenjar",
+      "name": "Kamenjar",
+      "edition": "hr",
+      "lang": "hr",
+      "feeds": [
+        {
+          "url": "https://kamenjar.com/feed/",
+          "category": "top"
+        }
+      ]
+    },
+    {
+      "id": "bughr",
+      "name": "Bug.hr",
+      "edition": "hr",
+      "lang": "hr",
+      "feeds": [
+        {
+          "url": "https://www.bug.hr/rss",
+          "category": "tech"
+        }
+      ]
+    },
+    {
+      "id": "057info",
+      "name": "057info",
+      "edition": "hr",
+      "lang": "hr",
+      "browser_ua": true,
+      "feeds": [
+        {
+          "url": "https://www.057info.hr/feed/",
+          "category": "top"
+        }
+      ]
+    },
+    {
+      "id": "sportske",
+      "name": "Sportske novosti",
+      "edition": "hr",
+      "lang": "hr",
+      "feeds": [
+        {
+          "url": "https://sportske.jutarnji.hr/feed",
+          "category": "sport"
+        }
+      ]
+    }
+  ]
 }

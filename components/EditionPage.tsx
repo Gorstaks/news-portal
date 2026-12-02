@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { forEdition, getConfig } from "@/lib/data";
+import { HNL_PATTERN, forEdition, getConfig } from "@/lib/data";
 import { UI } from "@/lib/i18n";
 import Card from "./Card";
 import EditionSwitcher from "./EditionSwitcher";
@@ -10,6 +10,7 @@ export default function EditionPage({ edition, category }: { edition: string; ca
   const ui = UI[lang];
   const editions = Object.entries(cfg.editions).map(([id, e]) => ({ id, name: e.name }));
 
+  const hnl = edition === "hr" && category === "sport" ? local.filter((a) => HNL_PATTERN.test(a.title)).slice(0, 8) : [];
   const lead = local[0] ?? world[0];
   const localRest = local.filter((a) => a !== lead).slice(0, 12);
   const worldList = world.filter((a) => a !== lead).slice(0, 18);
@@ -42,6 +43,17 @@ export default function EditionPage({ edition, category }: { edition: string; ca
       <main className="wrap">
         {!lead && <p>{ui.noStories}</p>}
         {lead && <Card a={lead} lang={lang} lead />}
+
+        {hnl.length > 0 && (
+          <section>
+            <h2>HNL</h2>
+            <div className="grid">
+              {hnl.map((a) => (
+                <Card key={a.id} a={a} lang={lang} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {localRest.length > 0 && (
           <section>

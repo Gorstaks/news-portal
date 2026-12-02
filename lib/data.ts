@@ -72,3 +72,6 @@ export function forEdition(editionId: string, category: string | null) {
   const world = diversify(all.filter((a) => a.edition !== editionId));
   return { lang, local, world };
 }
+
+/** Croatian first league: stories from the Croatian sport feeds that mention the league or its clubs. */
+export const HNL_PATTERN = /\b(HNL|Hajduk\w*|Dinam\w*\s+Zagreb|Dinamo|Rijek\w*|Osijek|Osijeku|Lokomotiv\w*|Gorica|Istra 1961|Varaždin|Slaven Belupo|Šibenik)\b/i;

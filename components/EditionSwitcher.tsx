@@ -26,7 +26,7 @@ export default function EditionSwitcher({
           router.push(`/${e.target.value}/${category ? category + "/" : ""}`);
         }}
       >
-        {editions.map((ed) => (
+        {[...editions].sort((a, b) => a.name.localeCompare(b.name)).map((ed) => (
           <option key={ed.id} value={ed.id}>
             {ed.name}
           </option>

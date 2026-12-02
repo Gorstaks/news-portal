@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # create the monthly archive releases
   pages: write
   id-token: write
 
@@ -52,6 +52,13 @@ jobs:
 
       - name: Fetch and translate
         run: python scripts/pipeline.py
+
+      # Stories older than 28 days go into monthly releases (archive-YYYY-MM). A failed upload is retried next run.
+      - name: Move old stories to the release archive
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/archive_release.py
 
       - name: Save article cache
         uses: actions/cache/save@v4

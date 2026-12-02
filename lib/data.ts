@@ -19,6 +19,8 @@ export type Article = {
   norm?: { title: string; summary: string };
   /** When set, the article appears only in these editions. */
   only?: string[] | null;
+  /** Older than 28 days, waiting to be moved into the GitHub release archive. Never shown. */
+  expired?: boolean;
 };
 
 export type Config = {
@@ -29,14 +31,22 @@ export type Config = {
 
 const root = process.cwd();
 
+// Read once per build process: the static export renders thousands of pages from the same files.
+let configCache: Config | null = null;
+let articlesCache: { generated: string; articles: Article[] } | null = null;
+
 export function getConfig(): Config {
-  return JSON.parse(fs.readFileSync(path.join(root, "config", "sources.json"), "utf8"));
+  return (configCache ??= JSON.parse(fs.readFileSync(path.join(root, "config", "sources.json"), "utf8")));
 }
 
 export function getArticles(): { generated: string; articles: Article[] } {
+  if (articlesCache) return articlesCache;
   const file = path.join(root, "data", "articles.json");
-  if (!fs.existsSync(file)) return { generated: new Date().toISOString(), articles: [] };
-  return JSON.parse(fs.readFileSync(file, "utf8"));
+  articlesCache = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file, "utf8"))
+    : { generated: new Date().toISOString(), articles: [] };
+  articlesCache!.articles = articlesCache!.articles.filter((a) => !a.expired);
+  return articlesCache!;
 }
 
 export type View = Article & { shownTitle: string; shownSummary: string; translated: boolean };
@@ -52,12 +62,12 @@ export function localize(a: Article, lang: Lang): View {
   return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };
 }
 
-/** Interleave sources so one outlet cannot fill the whole page. Input must be sorted newest first. */
-export function diversify<T extends { source: string }>(items: T[]): T[] {
+/** Interleave publishers so one outlet cannot fill the whole page. Input must be sorted newest first. */
+export function diversify<T extends { sourceName: string }>(items: T[]): T[] {
   const buckets = new Map<string, T[]>();
   for (const i of items) {
-    if (!buckets.has(i.source)) buckets.set(i.source, []);
-    buckets.get(i.source)!.push(i);
+    if (!buckets.has(i.sourceName)) buckets.set(i.sourceName, []);
+    buckets.get(i.sourceName)!.push(i);
   }
   const lists = [...buckets.values()];
   const out: T[] = [];
@@ -70,7 +80,16 @@ export function diversify<T extends { source: string }>(items: T[]): T[] {
 /** Front pages list only recent stories; older ones keep their own page so shared links still work. */
 const LIST_DAYS = 3;
 
+const forEditionCache = new Map<string, ReturnType<typeof computeForEdition>>();
+
 export function forEdition(editionId: string, category: string | null, includeArchive = false) {
+  const key = `${editionId}|${category}|${includeArchive}`;
+  let v = forEditionCache.get(key);
+  if (!v) forEditionCache.set(key, (v = computeForEdition(editionId, category, includeArchive)));
+  return v;
+}
+
+function computeForEdition(editionId: string, category: string | null, includeArchive: boolean) {
   const cfg = getConfig();
   const lang = cfg.editions[editionId].lang;
   const { generated, articles } = getArticles();
@@ -82,15 +101,34 @@ export function forEdition(editionId: string, category: string | null, includeAr
     .map((a) => localize(a, lang))
     // hide foreign stories that have no translation yet
     .filter((a) => a.edition === editionId || a.lang === lang || a.translated);
-  const local = all.filter((a) => a.edition === editionId);
+  const local = diversify(all.filter((a) => a.edition === editionId));
   const world = diversify(all.filter((a) => a.edition !== editionId));
   return { lang, local, world };
 }
 
-/** Every article that has a page in an edition, including archived ones. */
+/** What one front or category page shows. Shared by the page itself and by the list of story pages to build. */
+export function pageSelection(editionId: string, category: string | null) {
+  const { lang, local, world } = forEdition(editionId, category);
+  const hnl = editionId === "hr" && category === "sport" ? local.filter((a) => HNL_PATTERN.test(a.title)).slice(0, 8) : [];
+  // Google News items have no picture; prefer a local story with one for the big lead card
+  const lead = local.find((a) => a.image) ?? local[0] ?? world.find((a) => a.image) ?? world[0];
+  const localRest = local.filter((a) => a !== lead).slice(0, 12);
+  const worldList = world.filter((a) => a !== lead).slice(0, 18);
+  return { lang, lead, hnl, localRest, worldList };
+}
+
+/**
+ * Stories that get a static page (with link previews for sharing): everything currently shown on the edition's
+ * front and category pages. Older or unlisted stories are served from api/archive/ by the 404 page instead,
+ * which keeps the site well under GitHub Pages' 1 GB limit with 40 editions.
+ */
 export function allForEdition(editionId: string) {
-  const { local, world } = forEdition(editionId, null, true);
-  return [...local, ...world];
+  const seen = new Map<string, View>();
+  for (const c of [null, ...getConfig().categories.filter((c) => c !== "top")]) {
+    const { lead, hnl, localRest, worldList } = pageSelection(editionId, c);
+    for (const a of [lead, ...hnl, ...localRest, ...worldList]) if (a) seen.set(a.id, a);
+  }
+  return [...seen.values()];
 }
 
 /** Croatian first league: stories from the Croatian sport feeds that mention the league or its clubs. */

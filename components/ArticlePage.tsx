@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { forEdition, getConfig, type View } from "@/lib/data";
-import { UI } from "@/lib/i18n";
+import { UI, langName } from "@/lib/i18n";
+import { dirOf } from "@/lib/editions";
 import EditionSwitcher from "./EditionSwitcher";
 import LeaveLink from "./LeaveLink";
 import ShareBar from "./ShareBar";
@@ -27,7 +28,7 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
   const site = host(a.url) === "news.google.com" ? a.sourceName : host(a.url);
   const fill = (s: string) => s.replace("{site}", site);
   return (
-    <>
+    <div lang={lang} dir={dirOf(lang)}>
       <header className="site">
         <div className="wrap bar">
           <Link href={`/${edition}/`} className="brand">
@@ -56,7 +57,7 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
           {a.shownSummary && <p className="lede">{a.shownSummary}</p>}
           {a.translated && (
             <div className="tag">
-              {ui.translatedFrom} {ui.langNames[a.lang]}
+              {ui.translatedFrom} {langName(lang, a.lang)}
             </div>
           )}
           <ShareBar
@@ -93,6 +94,6 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
         )}
       </main>
       <footer className="site wrap">{ui.footer}</footer>
-    </>
+    </div>
   );
 }

@@ -1,22 +1,18 @@
 import Link from "next/link";
-import { HNL_PATTERN, forEdition, getConfig } from "@/lib/data";
+import { getConfig, pageSelection } from "@/lib/data";
+import { dirOf } from "@/lib/editions";
 import { UI } from "@/lib/i18n";
 import Card from "./Card";
 import EditionSwitcher from "./EditionSwitcher";
 
 export default function EditionPage({ edition, category }: { edition: string; category: string | null }) {
   const cfg = getConfig();
-  const { lang, local, world } = forEdition(edition, category);
+  const { lang, lead, hnl, localRest, worldList } = pageSelection(edition, category);
   const ui = UI[lang];
   const editions = Object.entries(cfg.editions).map(([id, e]) => ({ id, name: e.name }));
 
-  const hnl = edition === "hr" && category === "sport" ? local.filter((a) => HNL_PATTERN.test(a.title)).slice(0, 8) : [];
-  const lead = local[0] ?? world[0];
-  const localRest = local.filter((a) => a !== lead).slice(0, 12);
-  const worldList = world.filter((a) => a !== lead).slice(0, 18);
-
   return (
-    <>
+    <div lang={lang} dir={dirOf(lang)}>
       <header className="site">
         <div className="wrap bar">
           <Link href={`/${edition}/`} className="brand">
@@ -81,6 +77,6 @@ export default function EditionPage({ edition, category }: { edition: string; ca
       <footer className="site wrap">
         {ui.footer} <Link href="/widget/">Embed</Link> · <a href={`/api/${edition}.json`}>JSON</a>
       </footer>
-    </>
+    </div>
   );
 }

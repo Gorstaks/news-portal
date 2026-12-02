@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { View } from "@/lib/data";
-import { UI, type Lang } from "@/lib/i18n";
+import { UI, langName, type Lang } from "@/lib/i18n";
 import Time from "./Time";
 
 export default function Card({ a, lang, edition, lead = false }: { a: View; lang: Lang; edition: string; lead?: boolean }) {
@@ -22,7 +22,7 @@ export default function Card({ a, lang, edition, lead = false }: { a: View; lang
         </h3>
         {a.translated && (
           <div className="tag">
-            {ui.translatedFrom} {ui.langNames[a.lang]}
+            {ui.translatedFrom} {langName(lang, a.lang)}
           </div>
         )}
       </div>

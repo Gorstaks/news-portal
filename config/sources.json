@@ -1,30 +1,225 @@
 {
   "languages": [
     "en",
-    "hr",
+    "es",
+    "pt",
     "fr",
-    "de"
+    "de",
+    "it",
+    "nl",
+    "pl",
+    "ru",
+    "uk",
+    "tr",
+    "ar",
+    "hi",
+    "zh",
+    "ja",
+    "ko",
+    "id",
+    "hr",
+    "sr",
+    "sl"
   ],
   "editions": {
     "us": {
       "name": "United States",
-      "lang": "en"
+      "lang": "en",
+      "gn": "hl=en-US&gl=US&ceid=US:en"
     },
     "gb": {
       "name": "United Kingdom",
-      "lang": "en"
+      "lang": "en",
+      "gn": "hl=en-GB&gl=GB&ceid=GB:en"
+    },
+    "ca": {
+      "name": "Canada",
+      "lang": "en",
+      "gn": "hl=en-CA&gl=CA&ceid=CA:en"
+    },
+    "au": {
+      "name": "Australia",
+      "lang": "en",
+      "gn": "hl=en-AU&gl=AU&ceid=AU:en"
+    },
+    "nz": {
+      "name": "New Zealand",
+      "lang": "en",
+      "gn": "hl=en-NZ&gl=NZ&ceid=NZ:en"
+    },
+    "ie": {
+      "name": "Ireland",
+      "lang": "en",
+      "gn": "hl=en-IE&gl=IE&ceid=IE:en"
+    },
+    "za": {
+      "name": "South Africa",
+      "lang": "en",
+      "gn": "hl=en-ZA&gl=ZA&ceid=ZA:en"
+    },
+    "sg": {
+      "name": "Singapore",
+      "lang": "en",
+      "gn": "hl=en-SG&gl=SG&ceid=SG:en"
+    },
+    "ph": {
+      "name": "Philippines",
+      "lang": "en",
+      "gn": "hl=en-PH&gl=PH&ceid=PH:en"
+    },
+    "in": {
+      "name": "????",
+      "lang": "hi",
+      "gn": "hl=hi&gl=IN&ceid=IN:hi"
+    },
+    "es": {
+      "name": "Espa?a",
+      "lang": "es",
+      "gn": "hl=es&gl=ES&ceid=ES:es"
+    },
+    "mx": {
+      "name": "M?xico",
+      "lang": "es",
+      "gn": "hl=es-419&gl=MX&ceid=MX:es-419"
+    },
+    "ar": {
+      "name": "Argentina",
+      "lang": "es",
+      "gn": "hl=es-419&gl=AR&ceid=AR:es-419"
+    },
+    "co": {
+      "name": "Colombia",
+      "lang": "es",
+      "gn": "hl=es-419&gl=CO&ceid=CO:es-419"
+    },
+    "cl": {
+      "name": "Chile",
+      "lang": "es",
+      "gn": "hl=es-419&gl=CL&ceid=CL:es-419"
+    },
+    "pe": {
+      "name": "Per?",
+      "lang": "es",
+      "gn": "hl=es-419&gl=PE&ceid=PE:es-419"
+    },
+    "ve": {
+      "name": "Venezuela",
+      "lang": "es",
+      "gn": "hl=es-419&gl=VE&ceid=VE:es-419"
+    },
+    "br": {
+      "name": "Brasil",
+      "lang": "pt",
+      "gn": "hl=pt-BR&gl=BR&ceid=BR:pt-419"
+    },
+    "pt": {
+      "name": "Portugal",
+      "lang": "pt",
+      "gn": "hl=pt-PT&gl=PT&ceid=PT:pt-150"
+    },
+    "fr": {
+      "name": "France",
+      "lang": "fr",
+      "gn": "hl=fr&gl=FR&ceid=FR:fr"
+    },
+    "be": {
+      "name": "Belgique",
+      "lang": "fr",
+      "gn": "hl=fr&gl=BE&ceid=BE:fr"
+    },
+    "de": {
+      "name": "Deutschland",
+      "lang": "de",
+      "gn": "hl=de&gl=DE&ceid=DE:de"
+    },
+    "at": {
+      "name": "?sterreich",
+      "lang": "de",
+      "gn": "hl=de&gl=AT&ceid=AT:de"
+    },
+    "ch": {
+      "name": "Schweiz",
+      "lang": "de",
+      "gn": "hl=de&gl=CH&ceid=CH:de"
+    },
+    "it": {
+      "name": "Italia",
+      "lang": "it",
+      "gn": "hl=it&gl=IT&ceid=IT:it"
+    },
+    "nl": {
+      "name": "Nederland",
+      "lang": "nl",
+      "gn": "hl=nl&gl=NL&ceid=NL:nl"
+    },
+    "pl": {
+      "name": "Polska",
+      "lang": "pl",
+      "gn": "hl=pl&gl=PL&ceid=PL:pl"
+    },
+    "ru": {
+      "name": "??????",
+      "lang": "ru",
+      "gn": "hl=ru&gl=RU&ceid=RU:ru"
+    },
+    "ua": {
+      "name": "???????",
+      "lang": "uk",
+      "gn": "hl=uk&gl=UA&ceid=UA:uk"
+    },
+    "tr": {
+      "name": "T?rkiye",
+      "lang": "tr",
+      "gn": "hl=tr&gl=TR&ceid=TR:tr"
+    },
+    "sa": {
+      "name": "????????",
+      "lang": "ar",
+      "gn": "hl=ar&gl=SA&ceid=SA:ar"
+    },
+    "eg": {
+      "name": "???",
+      "lang": "ar",
+      "gn": "hl=ar&gl=EG&ceid=EG:ar"
+    },
+    "ae": {
+      "name": "????????",
+      "lang": "ar",
+      "gn": "hl=ar&gl=AE&ceid=AE:ar"
+    },
+    "cn": {
+      "name": "??",
+      "lang": "zh",
+      "gn": "hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
+    },
+    "jp": {
+      "name": "??",
+      "lang": "ja",
+      "gn": "hl=ja&gl=JP&ceid=JP:ja"
+    },
+    "kr": {
+      "name": "????",
+      "lang": "ko",
+      "gn": "hl=ko&gl=KR&ceid=KR:ko"
+    },
+    "id": {
+      "name": "Indonesia",
+      "lang": "id",
+      "gn": "hl=id&gl=ID&ceid=ID:id"
     },
     "hr": {
       "name": "Hrvatska",
       "lang": "hr"
     },
-    "fr": {
-      "name": "France",
-      "lang": "fr"
+    "rs": {
+      "name": "Srbija",
+      "lang": "sr",
+      "gn": "hl=sr&gl=RS&ceid=RS:sr"
     },
-    "de": {
-      "name": "Deutschland",
-      "lang": "de"
+    "si": {
+      "name": "Slovenija",
+      "lang": "sl",
+      "gn": "hl=sl&gl=SI&ceid=SI:sl"
     }
   },
   "categories": [
@@ -44,19 +239,6 @@
       "feeds": [
         {
           "url": "https://news.google.com/rss/search?q=site:reuters.com+when:2d&hl=en-US&gl=US&ceid=US:en",
-          "category": "top"
-        }
-      ]
-    },
-    {
-      "id": "msn",
-      "name": "MSN",
-      "edition": "us",
-      "lang": "en",
-      "google": true,
-      "feeds": [
-        {
-          "url": "https://news.google.com/rss/search?q=site:msn.com+when:2d&hl=en-US&gl=US&ceid=US:en",
           "category": "top"
         }
       ]
@@ -115,6 +297,93 @@
       "only": [
         "hr"
       ]
+    },
+    {
+      "id": "gnews",
+      "name": "Google News",
+      "google_local": true,
+      "topics": {
+        "top": "",
+        "business": "BUSINESS",
+        "tech": "TECHNOLOGY",
+        "science": "SCIENCE",
+        "sport": "SPORTS"
+      }
     }
+  ],
+  "paywallDomains": [
+    "afr.com",
+    "asahi.com",
+    "barrons.com",
+    "bloomberg.com",
+    "bostonglobe.com",
+    "businessinsider.com",
+    "clarin.com",
+    "corriere.it",
+    "diepresse.com",
+    "economictimes.indiatimes.com",
+    "economist.com",
+    "elmercurio.com",
+    "elmundo.es",
+    "elpais.com",
+    "eltiempo.com",
+    "estadao.com.br",
+    "expansion.com",
+    "expresso.pt",
+    "faz.net",
+    "fd.nl",
+    "folha.uol.com.br",
+    "foreignpolicy.com",
+    "ft.com",
+    "haaretz.com",
+    "handelsblatt.com",
+    "hindustantimes.com",
+    "ilsole24ore.com",
+    "irishtimes.com",
+    "jutarnji.hr",
+    "kommersant.ru",
+    "lanacion.com.ar",
+    "latimes.com",
+    "lefigaro.fr",
+    "lemonde.fr",
+    "lesechos.fr",
+    "liberation.fr",
+    "livemint.com",
+    "mediapart.fr",
+    "newyorker.com",
+    "nikkei.com",
+    "nrc.nl",
+    "nytimes.com",
+    "nzherald.co.nz",
+    "nzz.ch",
+    "oglobo.globo.com",
+    "politico.eu",
+    "publico.pt",
+    "repubblica.it",
+    "rp.pl",
+    "scmp.com",
+    "seattletimes.com",
+    "spiegel.de",
+    "straitstimes.com",
+    "sueddeutsche.de",
+    "tagesspiegel.de",
+    "telegraph.co.uk",
+    "theatlantic.com",
+    "theaustralian.com.au",
+    "theglobeandmail.com",
+    "thehindu.com",
+    "theinformation.com",
+    "thetimes.co.uk",
+    "thetimes.com",
+    "valor.globo.com",
+    "vecernji.hr",
+    "vedomosti.ru",
+    "volkskrant.nl",
+    "washingtonpost.com",
+    "welt.de",
+    "wired.com",
+    "wsj.com",
+    "wyborcza.pl",
+    "zeit.de"
   ]
 }

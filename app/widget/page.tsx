@@ -29,8 +29,8 @@ export default function WidgetPage() {
       <p>Attributes on the script snippet (<code>data-*</code>) or query parameters on the iframe address.</p>
       <ul>
         <li>
-          <code>edition</code>: <code>us</code>, <code>gb</code>, <code>hr</code>, <code>fr</code>, <code>de</code>. If
-          omitted, the visitor&apos;s edition is detected.
+          <code>edition</code>: a two-letter country code such as <code>us</code>, <code>hr</code>, <code>de</code> or{" "}
+          <code>jp</code> (40 countries, see the edition menu). If omitted, the visitor&apos;s edition is detected.
         </li>
         <li>
           <code>category</code>: <code>business</code>, <code>tech</code>, <code>science</code>, <code>sport</code>.

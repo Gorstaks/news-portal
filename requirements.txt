@@ -2,4 +2,3 @@ feedparser
 ctranslate2
 sentencepiece
 huggingface_hub
-trafilatura

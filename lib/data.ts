@@ -14,9 +14,7 @@ export type Article = {
   published: string;
   title: string;
   summary: string;
-  /** Full text as paragraphs in the source language. Missing or empty when extraction failed or is disabled. */
-  body?: string[];
-  tr: Partial<Record<Lang, { title: string; summary: string; body?: string[] }>>;
+  tr: Partial<Record<Lang, { title: string; summary: string }>>;
   /** Same-language rewrite into standard Croatian, for Croatian sources. */
   norm?: { title: string; summary: string };
   /** When set, the article appears only in these editions. */
@@ -41,17 +39,17 @@ export function getArticles(): { generated: string; articles: Article[] } {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-export type View = Article & { shownTitle: string; shownSummary: string; shownBody: string[]; translated: boolean };
+export type View = Article & { shownTitle: string; shownSummary: string; translated: boolean };
 
 /** Localize an article for the given language. Falls back to the original text if no translation exists. */
 export function localize(a: Article, lang: Lang): View {
   if (a.lang === lang) {
     const n = a.norm;
-    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, shownBody: a.body ?? [], translated: false };
+    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, translated: false };
   }
   const t = a.tr[lang];
-  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, shownBody: t.body ?? [], translated: true };
-  return { ...a, shownTitle: a.title, shownSummary: a.summary, shownBody: a.body ?? [], translated: false };
+  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, translated: true };
+  return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };
 }
 
 /** Interleave sources so one outlet cannot fill the whole page. Input must be sorted newest first. */
@@ -69,10 +67,16 @@ export function diversify<T extends { source: string }>(items: T[]): T[] {
   return out;
 }
 
-export function forEdition(editionId: string, category: string | null) {
+/** Front pages list only recent stories; older ones keep their own page so shared links still work. */
+const LIST_DAYS = 3;
+
+export function forEdition(editionId: string, category: string | null, includeArchive = false) {
   const cfg = getConfig();
   const lang = cfg.editions[editionId].lang;
-  const all = getArticles().articles
+  const { generated, articles } = getArticles();
+  const cutoff = new Date(generated).getTime() - LIST_DAYS * 86_400_000;
+  const all = articles
+    .filter((a) => includeArchive || new Date(a.published).getTime() >= cutoff)
     .filter((a) => !category || a.category === category)
     .filter((a) => !a.only || a.only.includes(editionId))
     .map((a) => localize(a, lang))
@@ -83,9 +87,9 @@ export function forEdition(editionId: string, category: string | null) {
   return { lang, local, world };
 }
 
-/** Every article that can be shown in an edition. */
+/** Every article that has a page in an edition, including archived ones. */
 export function allForEdition(editionId: string) {
-  const { local, world } = forEdition(editionId, null);
+  const { local, world } = forEdition(editionId, null, true);
   return [...local, ...world];
 }
 

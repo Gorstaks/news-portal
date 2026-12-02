@@ -16,8 +16,9 @@ import feedparser
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "sources.json"
 OUT = ROOT / "data" / "articles.json"
-MAX_AGE = timedelta(days=3)
-SUMMARY_CHARS = 280
+MAX_AGE = timedelta(days=3)  # how long an article is listed on the front pages
+ARCHIVE_AGE = timedelta(days=14)  # how long its own page stays up, so shared links keep working
+SUMMARY_CHARS = 1000  # feeds send short teasers; show them whole, cap only as a safety net
 NLLB = {"en": "eng_Latn", "hr": "hrv_Latn", "fr": "fra_Latn", "de": "deu_Latn"}
 UA = "Mozilla/5.0 (compatible; TrachNewsBot/1.0; +https://trach.info)"
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -30,6 +31,16 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+BOILERPLATE = [
+    re.compile(r"\s*(Cijeli|Cijelu)\s+\S+\s.*?pro\u010ditajte na\s.*$", re.I | re.S),  # "Cijeli clanak ... procitajte na Kamenjar ."
+    re.compile(r"\s*The post .* appeared first on .*$", re.I | re.S),
+    re.compile(r"\s*(Read more|Continue reading|Pro\u010ditajte vi\u0161e)\W*$", re.I),
+]
+def tidy_summary(text: str) -> str:
+    for rx in BOILERPLATE:
+        text = rx.sub("", text)
+    text = re.sub(r"\s*\[(\u2026|\.\.\.)\]\s*$", "\u2026", text)
+    return text.strip()
 def short(text: str, n: int) -> str:
     if len(text) <= n:
         return text
@@ -96,7 +107,7 @@ def fetch(cfg, per_feed):
                     "image": image_of(e),
                     "published": pub.isoformat(),
                     "title": title,
-                    "summary": "" if src.get("google") else short(clean(e.get("summary", "")), SUMMARY_CHARS),
+                    "summary": "" if src.get("google") else short(tidy_summary(clean(e.get("summary", ""))), SUMMARY_CHARS),
                     "only": src.get("only"),
                     "tr": {},
                 }
@@ -183,76 +194,6 @@ def normalize_croatian(items, max_new=400, delay=0.3):
     print(f"normalized {done} Croatian articles ({len(todo) - done} kept original)")
 
 
-BODY_MAX_CHARS = 6000
-BODY_MAX_PARAS = 20
-CHUNK_CHARS = 350  # keeps each NLLB input well under its 200-token limit
-SENT = re.compile(r"(?<=[.!?])\s+")
-def fetch_body(url: str, summary: str):
-    """Download an article page and return its main text as a list of paragraphs ([] on failure)."""
-    import urllib.request
-    import trafilatura
-    import urllib.parse
-    url = urllib.parse.quote(url, safe=":/?&=%#~+@,;-._!*()")
-    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en,hr,fr,de;q=0.8"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        raw = r.read(3_000_000)
-        charset = r.headers.get_content_charset() or "utf-8"
-    page = raw.decode(charset, errors="replace")
-    text = trafilatura.extract(page, include_comments=False, include_tables=False, favor_precision=True) or ""
-    paras, total = [], 0
-    for p in (clean(x) for x in text.split("\n")):
-        if len(p) < 2:
-            continue
-        if total + len(p) > BODY_MAX_CHARS or len(paras) >= BODY_MAX_PARAS:
-            break
-        paras.append(p)
-        total += len(p)
-    # reject results that are not clearly more than the feed summary (paywall, cookie wall, bad extraction)
-    return paras if total >= max(300, len(summary) + 100) else []
-def extract_bodies(items, cfg, max_new=250, delay=0.4):
-    """Fetch full text for new articles. Sources can opt out with "fulltext": false in sources.json."""
-    skip = {s["id"] for s in cfg["sources"] if s.get("fulltext") is False or s.get("google")}
-    todo = [a for a in items.values() if not a.get("body") and a.get("bodyTries", 0) < 2 and a["source"] not in skip][:max_new]
-    ok = 0
-    for a in todo:
-        a["bodyTries"] = a.get("bodyTries", 0) + 1
-        try:
-            a["body"] = fetch_body(a["url"], a["summary"])
-        except Exception as ex:
-            a["body"] = []
-            print(f"! body {a['url']}: {ex}")
-        ok += bool(a["body"])
-        time.sleep(delay)
-    print(f"extracted full text for {ok} of {len(todo)} articles")
-def split_chunks(paragraph: str):
-    chunks, cur = [], ""
-    for s in SENT.split(paragraph):
-        if cur and len(cur) + len(s) + 1 > CHUNK_CHARS:
-            chunks.append(cur)
-            cur = s
-        else:
-            cur = f"{cur} {s}".strip()
-    if cur:
-        chunks.append(cur)
-    out = []
-    for c in chunks:  # a single very long sentence: hard split on spaces
-        while len(c) > CHUNK_CHARS * 1.5:
-            cut = c.rfind(" ", 0, CHUNK_CHARS) or CHUNK_CHARS
-            out.append(c[:cut])
-            c = c[cut:].strip()
-        out.append(c)
-    return out
-def translate_body(translator, paras, src, tgt):
-    flat, owner = [], []
-    for i, p in enumerate(paras):
-        for c in split_chunks(p):
-            flat.append(c)
-            owner.append(i)
-    done = translator.run(flat, src, tgt)
-    out = [""] * len(paras)
-    for i, t in zip(owner, done):
-        out[i] = f"{out[i]} {t}".strip()
-    return [p for p in out if p]
 def wanted(a, lang, cfg):
     """Articles limited to some editions are only translated into those editions' languages."""
     only = a.get("only")
@@ -267,6 +208,8 @@ def write_api(cfg, articles):
         lang = ed["lang"]
         rows = []
         for a in articles:
+            if datetime.now(timezone.utc) - datetime.fromisoformat(a["published"]) > MAX_AGE:
+                continue
             if a.get("only") and ed_id not in a["only"]:
                 continue
             if a["lang"] == lang:
@@ -283,6 +226,7 @@ def write_api(cfg, articles):
                     "title": t["title"],
                     "summary": t["summary"],
                     "url": a["url"],
+                    "page": f"https://trach.info/{ed_id}/a/{a['id']}/",
                     "image": a["image"],
                     "source": a["sourceName"],
                     "category": a["category"],
@@ -303,26 +247,31 @@ def main():
     ap.add_argument("--per-feed", type=int, default=12)
     ap.add_argument("--limit", type=int, default=0, help="translate at most N articles (testing)")
     ap.add_argument("--no-normalize", action="store_true", help="skip Croatian standardization")
-    ap.add_argument("--no-fulltext", action="store_true", help="skip downloading full article text")
-    ap.add_argument("--body-minutes", type=float, default=45, help="time budget for translating article bodies")
     args = ap.parse_args()
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     items = fetch(cfg, args.per_feed)
 
-    # reuse cached translations
+    # reuse cached translations, and keep recent articles that left the feeds as an archive
+    live_sources = {s["id"] for s in cfg["sources"] if not s.get("paywalled")}
+    now = datetime.now(timezone.utc)
     if OUT.exists():
         for old in json.loads(OUT.read_text(encoding="utf-8")).get("articles", []):
-            if old["id"] in items:
-                items[old["id"]]["tr"] = old.get("tr", {})
-                for k in ("body", "bodyTries"):
-                    if k in old:
-                        items[old["id"]][k] = old[k]
-                if "norm" in old:
-                    items[old["id"]]["norm"] = old["norm"]
+            new = items.get(old["id"])
+            if not new:
+                fresh = now - datetime.fromisoformat(old["published"]) < ARCHIVE_AGE
+                if fresh and old["source"] in live_sources:
+                    old.pop("body", None)
+                    old.pop("bodyTries", None)
+                    old["tr"] = {k: {"title": v["title"], "summary": v["summary"]} for k, v in old.get("tr", {}).items()}
+                    items[old["id"]] = old
+                continue
+            if (old.get("title"), old.get("summary")) != (new["title"], new["summary"]):
+                continue  # text changed: translate again
+            new["tr"] = {k: {"title": v["title"], "summary": v["summary"]} for k, v in old.get("tr", {}).items()}
+            if "norm" in old:
+                new["norm"] = old["norm"]
 
-    if not args.no_fulltext:
-        extract_bodies(items, cfg)
     if not args.no_normalize:
         normalize_croatian(items)
 
@@ -342,18 +291,6 @@ def main():
                 for a, t, s in zip(group, titles, sums):
                     a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else ""}
                 print(f"translated {len(group):3d} {src}->{tgt} ({time.time() - started:.0f}s)")
-        deadline = time.time() + args.body_minutes * 60
-        for a in pending:  # newest first; what does not fit in the budget is done on the next run
-            for tgt in langs:
-                if a["lang"] == tgt or not a.get("body") or tgt not in a["tr"] or "body" in a["tr"][tgt]:
-                    continue
-                if time.time() > deadline:
-                    break
-                try:
-                    a["tr"][tgt]["body"] = translate_body(translator, a["body"], a["lang"], tgt)
-                except Exception as ex:
-                    print(f"! body translate {a['id']} {tgt}: {ex}")
-        print(f"body translation finished ({time.time() - started:.0f}s total)")
 
     articles = sorted(items.values(), key=lambda a: a["published"], reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)

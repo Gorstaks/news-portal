@@ -20,7 +20,6 @@ export default function Card({ a, lang, edition, lead = false }: { a: View; lang
         <h3>
           <Link href={href}>{a.shownTitle}</Link>
         </h3>
-        {a.shownSummary && <p>{a.shownSummary}</p>}
         {a.translated && (
           <div className="tag">
             {ui.translatedFrom} {ui.langNames[a.lang]}

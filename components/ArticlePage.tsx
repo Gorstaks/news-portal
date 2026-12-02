@@ -1,17 +1,31 @@
 import Link from "next/link";
-import { allForEdition, getConfig, type View } from "@/lib/data";
+import { forEdition, getConfig, type View } from "@/lib/data";
 import { UI } from "@/lib/i18n";
 import EditionSwitcher from "./EditionSwitcher";
+import LeaveLink from "./LeaveLink";
+import ShareBar from "./ShareBar";
 import Time from "./Time";
+
+export const SITE = "https://trach.info";
+
+function host(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 
 export default function ArticlePage({ edition, a }: { edition: string; a: View }) {
   const cfg = getConfig();
   const lang = cfg.editions[edition].lang;
   const ui = UI[lang];
   const editions = Object.entries(cfg.editions).map(([id, e]) => ({ id, name: e.name }));
-  const more = allForEdition(edition)
-    .filter((x) => x.id !== a.id && x.category === a.category)
-    .slice(0, 6);
+  const { local, world } = forEdition(edition, a.category === "top" ? null : a.category);
+  const more = [...local, ...world].filter((x) => x.id !== a.id).slice(0, 8);
+  // Google News links point at news.google.com; name the publisher instead
+  const site = host(a.url) === "news.google.com" ? a.sourceName : host(a.url);
+  const fill = (s: string) => s.replace("{site}", site);
   return (
     <>
       <header className="site">
@@ -39,20 +53,30 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
           </div>
           <h1>{a.shownTitle}</h1>
           {a.image && <img className="hero" src={a.image} alt="" referrerPolicy="no-referrer" />}
-          {a.shownSummary && a.shownBody.length === 0 && <p className="lede">{a.shownSummary}</p>}
-          {a.shownBody.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+          {a.shownSummary && <p className="lede">{a.shownSummary}</p>}
           {a.translated && (
             <div className="tag">
               {ui.translatedFrom} {ui.langNames[a.lang]}
             </div>
           )}
-          <p>
-            <a className="source" href={a.url} target="_blank" rel="noopener noreferrer">
-              {ui.readAt} {a.sourceName} →
-            </a>
-          </p>
+          <ShareBar
+            url={`${SITE}/${edition}/a/${a.id}/`}
+            title={a.shownTitle}
+            label={ui.share}
+            copyLabel={ui.copyLink}
+            copiedLabel={ui.copied}
+          />
+          <div className="leave-row">
+            {a.shownSummary && <p className="tag">{ui.sourceNote}</p>}
+            <LeaveLink
+              url={a.url}
+              label={`${ui.readAt} ${a.sourceName} →`}
+              title={ui.leaveTitle}
+              text={fill(ui.leaveText)}
+              go={fill(ui.leaveGo)}
+              stay={ui.leaveStay}
+            />
+          </div>
         </article>
         {more.length > 0 && (
           <section>

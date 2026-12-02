@@ -9,6 +9,8 @@ type Row = {
   title: string;
   summary: string;
   url: string;
+  /** The story's page on trach.info. */
+  page?: string;
   image: string;
   source: string;
   category: string;
@@ -59,6 +61,8 @@ export default function EmbedWidget() {
   if (opts.scope === "local") rows = rows.filter((r) => r.local);
   if (opts.scope === "world") rows = rows.filter((r) => !r.local);
   rows = rows.slice(0, opts.limit);
+  // open the story on trach.info first; the publisher link is on that page
+  const pageOf = (r: Row) => r.page || `https://trach.info/${doc?.edition ?? ""}/a/${r.id}/`;
 
   return (
     <div className="embed" ref={root}>
@@ -68,12 +72,12 @@ export default function EmbedWidget() {
         {rows.map((r) => (
           <li key={r.id}>
             {r.image && (
-              <a href={r.url} target="_blank" rel="noopener noreferrer" className="et">
+              <a href={pageOf(r)} target="_blank" rel="noopener" className="et">
                 <img src={r.image} alt="" loading="lazy" referrerPolicy="no-referrer" />
               </a>
             )}
             <div>
-              <a href={r.url} target="_blank" rel="noopener noreferrer" className="ttl">
+              <a href={pageOf(r)} target="_blank" rel="noopener" className="ttl">
                 {r.title}
               </a>
               <div className="meta">{r.source}</div>

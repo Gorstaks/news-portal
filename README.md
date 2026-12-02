@@ -28,7 +28,7 @@ Edit `config/sources.json`. A new language also needs strings in `lib/i18n.ts`, 
 Translations come from Meta's NLLB-200, licensed CC-BY-NC, which fits non-commercial use only.
 
 ## Article pages
-Every headline opens a page on this site (`/<edition>/a/<id>/`). The pipeline downloads the article text with trafilatura and translates it with NLLB. Body translation is capped at 45 minutes per run, and the rest is done on the next run. Sources that block bots or sit behind paywalls, and the Google News sources, fall back to the feed summary plus a link to the original. Set `"fulltext": false` on a source in `config/sources.json` to opt it out of text extraction.
+Front pages show only headlines and pictures. Each headline opens a page on this site (`/<edition>/a/<id>/`) with the summary the publisher puts in its RSS feed (translated where needed), share buttons, and a link to the original. That link first opens a dialog saying the reader is leaving trach.info. Full article text is never copied. Shared links and social previews (Open Graph) point to trach.info. Article pages stay up for 14 days; front pages list the last 3 days. Sources marked `"paywalled": true` in `config/sources.json` are skipped.
 ## Live sports
 
 /live/ and /live/match/ call ESPN's unofficial public JSON endpoints directly from the visitor's browser and poll while a match is in progress. No key or server is involved. Leagues are listed in lib/espn.ts. Soccer shows lineups with formations, team stats, key events and commentary. Other sports show team stats and box scores.

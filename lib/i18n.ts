@@ -8,6 +8,16 @@ type Strings = {
   readAt: string;
   translatedFrom: string;
   noStories: string;
+  share: string;
+  copyLink: string;
+  copied: string;
+  sourceNote: string;
+  leaveTitle: string;
+  leaveText: string;
+  leaveGo: string;
+  leaveStay: string;
+  gone: string;
+  home: string;
   edition: string;
   categories: Record<string, string>;
   footer: string;
@@ -30,6 +40,16 @@ export const UI: Record<Lang, Strings> = {
     readAt: "Read at",
     translatedFrom: "Machine-translated from",
     noStories: "No stories yet.",
+    share: "Share",
+    copyLink: "Copy link",
+    copied: "Link copied",
+    sourceNote: "This is the summary the publisher shares in its feed.",
+    leaveTitle: "You are leaving trach.info",
+    leaveText: "The full article is on {site}, a site we do not control. It may have ads, tracking or a paywall.",
+    leaveGo: "Continue to {site}",
+    leaveStay: "Stay on trach.info",
+    gone: "This story is no longer available.",
+    home: "Go to the front page",
     edition: "Edition",
     categories: { top: "Top", business: "Business", tech: "Technology", science: "Science", sport: "Sport" },
     footer:
@@ -45,6 +65,16 @@ export const UI: Record<Lang, Strings> = {
     readAt: "Pročitaj na",
     translatedFrom: "Strojni prijevod s jezika:",
     noStories: "Još nema vijesti.",
+    share: "Podijeli",
+    copyLink: "Kopiraj poveznicu",
+    copied: "Poveznica kopirana",
+    sourceNote: "Ovo je sa?etak koji izdava? objavljuje u svom RSS kanalu.",
+    leaveTitle: "Napu?tate trach.info",
+    leaveText: "Cijeli ?lanak nalazi se na stranici {site}, za koju ne odgovaramo. Mo?e sadr?avati oglase, pra?enje ili naplatu.",
+    leaveGo: "Nastavi na {site}",
+    leaveStay: "Ostani na trach.info",
+    gone: "Ova vijest vi?e nije dostupna.",
+    home: "Na naslovnicu",
     edition: "Izdanje",
     categories: { top: "Naslovnica", business: "Gospodarstvo", tech: "Tehnologija", science: "Znanost", sport: "Sport" },
     footer:
@@ -60,6 +90,16 @@ export const UI: Record<Lang, Strings> = {
     readAt: "Lire sur",
     translatedFrom: "Traduit automatiquement depuis :",
     noStories: "Aucun article pour l'instant.",
+    share: "Partager",
+    copyLink: "Copier le lien",
+    copied: "Lien copi?",
+    sourceNote: "Ceci est le r?sum? que l'?diteur publie dans son flux.",
+    leaveTitle: "Vous quittez trach.info",
+    leaveText: "L'article complet se trouve sur {site}, un site que nous ne contr?lons pas. Il peut contenir des publicit?s, du suivi ou un acc?s payant.",
+    leaveGo: "Continuer vers {site}",
+    leaveStay: "Rester sur trach.info",
+    gone: "Cet article n'est plus disponible.",
+    home: "Aller ? la une",
     edition: "Édition",
     categories: { top: "À la une", business: "Économie", tech: "Technologie", science: "Science", sport: "Sport" },
     footer:
@@ -75,6 +115,16 @@ export const UI: Record<Lang, Strings> = {
     readAt: "Lesen auf",
     translatedFrom: "Maschinell übersetzt aus:",
     noStories: "Noch keine Meldungen.",
+    share: "Teilen",
+    copyLink: "Link kopieren",
+    copied: "Link kopiert",
+    sourceNote: "Dies ist die Zusammenfassung, die der Verlag in seinem Feed ver?ffentlicht.",
+    leaveTitle: "Sie verlassen trach.info",
+    leaveText: "Der vollst?ndige Artikel steht auf {site}, einer Seite, die wir nicht kontrollieren. Sie kann Werbung, Tracking oder eine Bezahlschranke enthalten.",
+    leaveGo: "Weiter zu {site}",
+    leaveStay: "Auf trach.info bleiben",
+    gone: "Diese Meldung ist nicht mehr verf?gbar.",
+    home: "Zur Startseite",
     edition: "Ausgabe",
     categories: { top: "Top", business: "Wirtschaft", tech: "Technologie", science: "Wissenschaft", sport: "Sport" },
     footer:

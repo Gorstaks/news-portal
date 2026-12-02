@@ -15,7 +15,8 @@ export default function WidgetPage() {
       <h1>Embed trach.info news</h1>
       <p>
         Free, no registration, no ads. Paste the snippet into any page. The widget lists headlines in the
-        language of the edition and links to the original publishers.
+        language of the edition. Each headline opens the story on trach.info, which credits and links the original
+        publisher.
       </p>
 
       <h2>Script snippet</h2>

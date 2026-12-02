@@ -14,7 +14,9 @@ export type Article = {
   published: string;
   title: string;
   summary: string;
-  tr: Partial<Record<Lang, { title: string; summary: string }>>;
+  /** Full text as paragraphs in the source language. Missing or empty when extraction failed or is disabled. */
+  body?: string[];
+  tr: Partial<Record<Lang, { title: string; summary: string; body?: string[] }>>;
   /** Same-language rewrite into standard Croatian, for Croatian sources. */
   norm?: { title: string; summary: string };
 };
@@ -37,17 +39,17 @@ export function getArticles(): { generated: string; articles: Article[] } {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-export type View = Article & { shownTitle: string; shownSummary: string; translated: boolean };
+export type View = Article & { shownTitle: string; shownSummary: string; shownBody: string[]; translated: boolean };
 
 /** Localize an article for the given language. Falls back to the original text if no translation exists. */
 export function localize(a: Article, lang: Lang): View {
   if (a.lang === lang) {
     const n = a.norm;
-    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, translated: false };
+    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, shownBody: a.body ?? [], translated: false };
   }
   const t = a.tr[lang];
-  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, translated: true };
-  return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };
+  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, shownBody: t.body ?? [], translated: true };
+  return { ...a, shownTitle: a.title, shownSummary: a.summary, shownBody: a.body ?? [], translated: false };
 }
 
 /** Interleave sources so one outlet cannot fill the whole page. Input must be sorted newest first. */
@@ -76,6 +78,12 @@ export function forEdition(editionId: string, category: string | null) {
   const local = all.filter((a) => a.edition === editionId);
   const world = diversify(all.filter((a) => a.edition !== editionId));
   return { lang, local, world };
+}
+
+/** Every article that can be shown in an edition. */
+export function allForEdition(editionId: string) {
+  const { local, world } = forEdition(editionId, null);
+  return [...local, ...world];
 }
 
 /** Croatian first league: stories from the Croatian sport feeds that mention the league or its clubs. */

@@ -42,14 +42,14 @@ export default function EditionPage({ edition, category }: { edition: string; ca
 
       <main className="wrap">
         {!lead && <p>{ui.noStories}</p>}
-        {lead && <Card a={lead} lang={lang} lead />}
+        {lead && <Card a={lead} lang={lang} edition={edition} lead />}
 
         {hnl.length > 0 && (
           <section>
             <h2>HNL</h2>
             <div className="grid">
               {hnl.map((a) => (
-                <Card key={a.id} a={a} lang={lang} />
+                <Card key={a.id} a={a} lang={lang} edition={edition} />
               ))}
             </div>
           </section>
@@ -60,7 +60,7 @@ export default function EditionPage({ edition, category }: { edition: string; ca
             <h2>{ui.local}</h2>
             <div className="grid">
               {localRest.map((a) => (
-                <Card key={a.id} a={a} lang={lang} />
+                <Card key={a.id} a={a} lang={lang} edition={edition} />
               ))}
             </div>
           </section>
@@ -71,7 +71,7 @@ export default function EditionPage({ edition, category }: { edition: string; ca
             <h2>{ui.world}</h2>
             <div className="grid">
               {worldList.map((a) => (
-                <Card key={a.id} a={a} lang={lang} />
+                <Card key={a.id} a={a} lang={lang} edition={edition} />
               ))}
             </div>
           </section>

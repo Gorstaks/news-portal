@@ -33,6 +33,9 @@ export default function EditionPage({ edition, category }: { edition: string; ca
               {ui.categories[c]}
             </Link>
           ))}
+          <Link href="/live/" className="livelink">
+            ● {ui.live.nav}
+          </Link>
         </nav>
       </header>
 

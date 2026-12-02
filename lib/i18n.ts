@@ -11,6 +11,11 @@ type Strings = {
   edition: string;
   categories: Record<string, string>;
   footer: string;
+  live: {
+    nav: string; title: string; liveNow: string; upcoming: string; finished: string; none: string; today: string;
+    lineups: string; formation: string; stats: string; events: string; commentary: string; bench: string;
+    box: string; back: string; updating: string; error: string; source: string; sports: Record<string, string>;
+  };
   langNames: Record<Lang, string>;
 };
 
@@ -29,6 +34,7 @@ export const UI: Record<Lang, Strings> = {
     categories: { top: "Top", business: "Business", tech: "Technology", science: "Science", sport: "Sport" },
     footer:
       "Headlines and short summaries are linked to and credited to their original publishers. Translations are automatic and may contain errors. No ads, no tracking, non-commercial.",
+    live: { nav: "Live", title: "Live scores", liveNow: "Live now", upcoming: "Upcoming", finished: "Finished", none: "No matches on this day.", today: "Today", lineups: "Lineups", formation: "Formation", stats: "Match stats", events: "Key events", commentary: "Commentary", bench: "Substitutes", box: "Box score", back: "All matches", updating: "Updates automatically", error: "Live data is temporarily unavailable.", source: "Data: ESPN. Commentary is in English.", sports: { soccer: "Football", basketball: "Basketball", hockey: "Ice hockey", football: "American football", baseball: "Baseball" } },
     langNames: langNames({ en: "English", hr: "Croatian", fr: "French", de: "German" }),
   },
   hr: {
@@ -43,6 +49,7 @@ export const UI: Record<Lang, Strings> = {
     categories: { top: "Naslovnica", business: "Gospodarstvo", tech: "Tehnologija", science: "Znanost", sport: "Sport" },
     footer:
       "Naslovi i kratki sažeci povezani su s izvornim izdavačima i njima pripisani. Prijevodi su automatski i mogu sadržavati pogreške. Bez oglasa i praćenja, neprofitno.",
+    live: { nav: "Uživo", title: "Rezultati uživo", liveNow: "Uživo", upcoming: "Najavljeno", finished: "Završeno", none: "Nema utakmica na ovaj dan.", today: "Danas", lineups: "Sastavi", formation: "Formacija", stats: "Statistika utakmice", events: "Ključni događaji", commentary: "Komentar", bench: "Zamjene", box: "Statistika igrača", back: "Sve utakmice", updating: "Automatsko osvježavanje", error: "Podaci uživo trenutno nisu dostupni.", source: "Podaci: ESPN. Komentar je na engleskom.", sports: { soccer: "Nogomet", basketball: "Košarka", hockey: "Hokej", football: "Američki nogomet", baseball: "Bejzbol" } },
     langNames: langNames({ en: "engleskog", hr: "hrvatskog", fr: "francuskog", de: "njemačkog" }),
   },
   fr: {
@@ -57,6 +64,7 @@ export const UI: Record<Lang, Strings> = {
     categories: { top: "À la une", business: "Économie", tech: "Technologie", science: "Science", sport: "Sport" },
     footer:
       "Les titres et courts résumés renvoient aux éditeurs d'origine et leur sont attribués. Les traductions sont automatiques et peuvent contenir des erreurs. Sans publicité ni suivi, à but non lucratif.",
+    live: { nav: "En direct", title: "Scores en direct", liveNow: "En direct", upcoming: "À venir", finished: "Terminés", none: "Aucun match ce jour.", today: "Aujourd'hui", lineups: "Compositions", formation: "Formation", stats: "Statistiques du match", events: "Faits de match", commentary: "Commentaires", bench: "Remplaçants", box: "Statistiques des joueurs", back: "Tous les matchs", updating: "Mise à jour automatique", error: "Les données en direct sont momentanément indisponibles.", source: "Données : ESPN. Les commentaires sont en anglais.", sports: { soccer: "Football", basketball: "Basket-ball", hockey: "Hockey sur glace", football: "Football américain", baseball: "Baseball" } },
     langNames: langNames({ en: "l'anglais", hr: "le croate", fr: "le français", de: "l'allemand" }),
   },
   de: {
@@ -71,6 +79,7 @@ export const UI: Record<Lang, Strings> = {
     categories: { top: "Top", business: "Wirtschaft", tech: "Technologie", science: "Wissenschaft", sport: "Sport" },
     footer:
       "Überschriften und Kurzfassungen verlinken auf die ursprünglichen Verlage und sind ihnen zugeordnet. Übersetzungen sind automatisch und können Fehler enthalten. Keine Werbung, kein Tracking, nicht kommerziell.",
+    live: { nav: "Live", title: "Live-Ergebnisse", liveNow: "Läuft", upcoming: "Demnächst", finished: "Beendet", none: "Keine Spiele an diesem Tag.", today: "Heute", lineups: "Aufstellungen", formation: "Formation", stats: "Spielstatistik", events: "Wichtige Ereignisse", commentary: "Kommentar", bench: "Ersatzbank", box: "Spielerstatistik", back: "Alle Spiele", updating: "Aktualisiert automatisch", error: "Live-Daten sind vorübergehend nicht verfügbar.", source: "Daten: ESPN. Kommentare sind auf Englisch.", sports: { soccer: "Fußball", basketball: "Basketball", hockey: "Eishockey", football: "American Football", baseball: "Baseball" } },
     langNames: langNames({ en: "Englisch", hr: "Kroatisch", fr: "Französisch", de: "Deutsch" }),
   },
 };

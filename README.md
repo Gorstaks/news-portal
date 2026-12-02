@@ -26,3 +26,7 @@ Edit `config/sources.json`. A new language also needs strings in `lib/i18n.ts`, 
 `scripts/pipeline.py`, and an entry in `components/Redirect.tsx`.
 
 Translations come from Meta's NLLB-200, licensed CC-BY-NC, which fits non-commercial use only.
+
+## Live sports
+
+/live/ and /live/match/ call ESPN's unofficial public JSON endpoints directly from the visitor's browser and poll while a match is in progress. No key or server is involved. Leagues are listed in lib/espn.ts. Soccer shows lineups with formations, team stats, key events and commentary. Other sports show team stats and box scores.

@@ -28,6 +28,7 @@ ARCHIVE_AGE = timedelta(days=28)  # how long it stays on the site; after that it
 GNEWS_PER_FEED = 15
 GNEWS_SPORT_PER_FEED = 35  # sport gets more room
 SUMMARY_CHARS = 1000  # feeds send short teasers; show them whole, cap only as a safety net
+BODY_SLICE = 8  # full texts translated per language pair before the time budget is checked again
 NLLB = {
     "en": "eng_Latn", "es": "spa_Latn", "pt": "por_Latn", "fr": "fra_Latn", "de": "deu_Latn", "it": "ita_Latn",
     "nl": "nld_Latn", "pl": "pol_Latn", "ru": "rus_Cyrl", "uk": "ukr_Cyrl", "tr": "tur_Latn", "ar": "arb_Arab",
@@ -376,6 +377,8 @@ def main():
     ap.add_argument("--no-translate", action="store_true")
     ap.add_argument("--per-feed", type=int, default=12)
     ap.add_argument("--limit", type=int, default=0, help="translate at most N articles (testing)")
+    ap.add_argument("--body-minutes", type=float, default=25,
+                    help="time budget for full-text translation; the rest waits for the next run")
     args = ap.parse_args()
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -419,36 +422,51 @@ def main():
         pending = sorted((a for a in items.values() if not a.get("expired")), key=lambda a: a["published"], reverse=True)
         if args.limit:
             pending = pending[: args.limit]
+
+        def recent(a):
+            return now - datetime.fromisoformat(a["published"]) <= MAX_AGE
+
+        # Titles and summaries first: a story needs them to appear in an edition at all.
         for tgt in langs:
-            todo = [
-                a for a in pending
-                if wanted(a, tgt, cfg) and (
-                    tgt not in a["tr"]
-                    or (now - datetime.fromisoformat(a["published"]) <= MAX_AGE and a["body"] and not a["tr"][tgt].get("body"))
-                )
-            ]
-            for src in {a["lang"] for a in todo}:
+            todo = [a for a in pending if wanted(a, tgt, cfg) and tgt not in a["tr"]]
+            for src in sorted({a["lang"] for a in todo}):
                 group = [a for a in todo if a["lang"] == src]
-                missing_text = [a for a in group if tgt not in a["tr"]]
-                missing_body = [
-                    a for a in group
-                    if a["body"] and now - datetime.fromisoformat(a["published"]) <= MAX_AGE
-                    and not a["tr"].get(tgt, {}).get("body")
-                ]
-                if missing_text:
-                    titles = translator.run([a["title"] for a in missing_text], src, tgt)
-                    sums = translator.run([a["summary"] or "" for a in missing_text], src, tgt)
-                    if tgt == "sr":
-                        titles, sums = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums]
-                    for a, t, s in zip(missing_text, titles, sums):
-                        a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else "", "body": ""}
-                if missing_body:
-                    bodies = translator.run([a["body"] for a in missing_body], src, tgt)
-                    if tgt == "sr":
-                        bodies = [sr_latin(x) for x in bodies]
-                    for a, body in zip(missing_body, bodies):
-                        a["tr"].setdefault(tgt, {"title": a["title"], "summary": a["summary"], "body": ""})["body"] = body
-                print(f"translated {len(missing_text):3d} {src}->{tgt}, full text {len(missing_body):3d} ({time.time() - started:.0f}s)")
+                titles = translator.run([a["title"] for a in group], src, tgt)
+                sums = translator.run([a["summary"] or "" for a in group], src, tgt)
+                if tgt == "sr":
+                    titles, sums = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums]
+                for a, t, s in zip(group, titles, sums):
+                    a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else "", "body": ""}
+                print(f"translated {len(group):3d} {src}->{tgt} ({time.time() - started:.0f}s)")
+
+        # Full texts are long. Translate them newest first, in small slices taken round-robin across
+        # language pairs so every edition makes progress, and stop at the time budget. Stories left
+        # without a translated full text are picked up by the next run.
+        deadline = time.time() + args.body_minutes * 60
+        queues = {}
+        for tgt in langs:
+            for a in pending:
+                if a["body"] and recent(a) and wanted(a, tgt, cfg) and not a["tr"].get(tgt, {}).get("body"):
+                    queues.setdefault((tgt, a["lang"]), []).append(a)
+        done = 0
+        while queues and time.time() < deadline:
+            for key in list(queues):
+                if time.time() >= deadline:
+                    break
+                tgt, src = key
+                chunk, rest = queues[key][:BODY_SLICE], queues[key][BODY_SLICE:]
+                if rest:
+                    queues[key] = rest
+                else:
+                    del queues[key]
+                bodies = translator.run([a["body"] for a in chunk], src, tgt)
+                if tgt == "sr":
+                    bodies = [sr_latin(x) for x in bodies]
+                for a, body in zip(chunk, bodies):
+                    a["tr"].setdefault(tgt, {"title": a["title"], "summary": a["summary"], "body": ""})["body"] = body
+                done += len(chunk)
+        left = sum(len(q) for q in queues.values())
+        print(f"translated {done} full texts, {left} left for the next run ({time.time() - started:.0f}s)")
 
     articles = sorted(items.values(), key=lambda a: a["published"], reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)

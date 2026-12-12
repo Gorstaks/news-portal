@@ -64,7 +64,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/archive_release.py
 
+      # save even if a later or earlier step failed, so finished translations are not lost
       - name: Save article cache
+        if: always() && hashFiles('data/articles.json') != ''
         uses: actions/cache/save@v4
         with:
           path: data/articles.json

@@ -97,13 +97,13 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Runs started by schedule or by hand keep themselves going: start the next run after each deploy.
-  # Pushes build once and do not chain. Cancelling a run stops the chain; the hourly cron restarts it.
+  # Every run keeps the site going: start the next run right after deploy, with no wait.
+  # Cancelling a run stops the chain; the hourly cron restarts it.
   loop:
     needs: deploy
-    if: ${{ !cancelled() && github.event_name != 'push' }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 5
     permissions:
       actions: write
       contents: read
@@ -113,9 +113,9 @@ jobs:
     steps:
       - name: Start the next run
         run: |
-          # another run (cron or manual) may already be going; then it carries the chain
-          others=$(gh run list --workflow build.yml --limit 20 --json databaseId,status,event \
-            --jq '[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status != "completed") | select(.event != "push")] | length')
+          # another run (cron, manual or push) may already be queued or going; then it carries the chain
+          others=$(gh run list --workflow build.yml --limit 20 --json databaseId,status \
+            --jq '[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status != "completed")] | length')
           if [ "$others" -gt 0 ]; then
             echo "$others other run(s) active, not starting another"
           else

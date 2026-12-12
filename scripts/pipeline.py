@@ -11,6 +11,7 @@ import html
 import json
 import re
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -49,11 +50,28 @@ UA = "Mozilla/5.0 (compatible; TrachNewsBot/1.0; +https://trach.info)"
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 API_DIR = ROOT / "public" / "api"
 TAG = re.compile(r"<[^>]+>")
+AD_LABEL = re.compile(
+    r"(?:^|\b)(?:sponsored(?:\s+content)?|paid\s+(?:content|partnership|post)|"
+    r"advertorial|advertisement|promoted\s+(?:post|content)|branded\s+content|partner\s+content)(?:\b|:)",
+    re.I,
+)
 
 
 def clean(text: str) -> str:
     text = html.unescape(TAG.sub(" ", text or ""))
     return re.sub(r"\s+", " ", text).strip()
+
+
+def clean_body(text: str) -> str:
+    text = re.sub(r"(?i)</?(?:p|div|br|li|h[1-6]|blockquote)[^>]*>", "\n", text or "")
+    text = html.unescape(TAG.sub(" ", text))
+    return re.sub(r"[ \t]*\n[ \t]*", "\n", re.sub(r"\n{3,}", "\n\n", text)).strip()
+
+
+def feed_body(e) -> str:
+    candidates = [x.get("value", "") for x in e.get("content", []) or []]
+    candidates.extend([e.get("summary", "") or ""])
+    return max((clean_body(x) for x in candidates), key=len, default="")
 
 
 BOILERPLATE = [
@@ -66,6 +84,14 @@ def tidy_summary(text: str) -> str:
         text = rx.sub("", text)
     text = re.sub(r"\s*\[(\u2026|\.\.\.)\]\s*$", "\u2026", text)
     return text.strip()
+
+
+def is_advertisement(title: str, summary: str) -> bool:
+    """Reject feed items explicitly labeled as paid or sponsored material."""
+    title = title.strip()
+    opening = summary.strip()[:240]
+    ad_prefix = re.match(r"^\s*(?:\[\s*ad\s*\]|ad)\s*[:|—-]", title, re.I)
+    return bool(ad_prefix or AD_LABEL.search(title) or AD_LABEL.search(opening))
 def short(text: str, n: int) -> str:
     if len(text) <= n:
         return text
@@ -79,10 +105,34 @@ def image_of(e) -> str:
             if m.get("url"):
                 return m["url"]
     for l in e.get("links", []) or []:
-        if l.get("rel") == "enclosure" and str(l.get("type", "")).startswith("image"):
-            return l.get("href", "")
-    m = re.search(r'<img[^>]+src="([^"]+)"', e.get("summary", "") or "")
-    return m.group(1) if m else ""
+        href = l.get("href", "")
+        if href and (l.get("rel") == "enclosure" or str(l.get("type", "")).startswith("image")):
+            return href
+    html_text = " ".join([e.get("summary", "") or "", *[x.get("value", "") for x in e.get("content", [])]])
+    for pattern in (r'<img[^>]+(?:src|data-src)=["\']([^"\']+)', r'<media:content[^>]+url=["\']([^"\']+)'):
+        m = re.search(pattern, html_text, re.I)
+        if m:
+            return html.unescape(m.group(1))
+    return ""
+
+
+def page_image(url: str) -> str:
+    """Use a publisher's social preview image when its RSS item omits an image."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA})
+        with urllib.request.urlopen(req, timeout=5) as response:
+            page = response.read(300_000).decode("utf-8", "ignore")
+        for pattern in (
+            r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']',
+        ):
+            match = re.search(pattern, page, re.I)
+            if match:
+                from urllib.parse import urljoin
+                return urljoin(url, html.unescape(match.group(1)))
+    except Exception:
+        pass
+    return ""
 
 
 def published_of(e) -> datetime:
@@ -168,6 +218,8 @@ def fetch(cfg, per_feed):
                     continue
             if not link or not title:
                 continue
+            if is_advertisement(title, clean(e.get("summary", ""))):
+                continue
             if match and not match.search(title + " " + clean(e.get("summary", ""))):
                 continue  # general feed used for one category: keep only the stories that fit it
             pub = min(published_of(e), now)
@@ -189,10 +241,11 @@ def fetch(cfg, per_feed):
                 "lang": lang,
                 "category": category,
                 "url": link,
-                "image": "" if google else image_of(e),
+                "image": image_of(e),
                 "published": pub.isoformat(),
                 "title": title,
                 "summary": "" if google else short(tidy_summary(clean(e.get("summary", ""))), SUMMARY_CHARS),
+                "body": feed_body(e),
                 "only": [ed_id] if src.get("google_local") else src.get("only"),
                 "tr": {},
             }
@@ -201,6 +254,14 @@ def fetch(cfg, per_feed):
                 break
         if not src.get("google_local"):
             print(f"{n:3d} {url}")
+    # Google News often strips the image from its RSS payload. Recover the publisher's
+    # social preview for image-less stories, with bounded parallel requests.
+    missing_urls = list(dict.fromkeys(a["url"] for a in items.values() if not a["image"]))[:500]
+    with ThreadPoolExecutor(12) as pool:
+        recovered = dict(zip(missing_urls, pool.map(page_image, missing_urls)))
+    for a in items.values():
+        if not a["image"]:
+            a["image"] = recovered.get(a["url"], "")
     gn = sum(1 for a in items.values() if a["source"] == "gnews")
     print(f"{gn} Google News stories, {skipped_paywall} skipped as paywalled")
     return items
@@ -215,10 +276,23 @@ class Translator:
         self.sp = spm.SentencePieceProcessor(str(model_dir / "sentencepiece.bpe.model"))
 
     def run(self, texts, src, tgt, batch=16):
+        parts, owners = [], []
+        for owner, text in enumerate(texts):
+            tokens = self.sp.encode(text or "", out_type=str)
+            if not tokens:
+                parts.append("")
+                owners.append(owner)
+            while tokens:
+                end = min(180, len(tokens))
+                if end < len(tokens):
+                    end = max((i for i in range(140, end) if tokens[i].startswith("▁")), default=end)
+                parts.append(self.sp.decode(tokens[:end]))
+                owners.append(owner)
+                tokens = tokens[end:]
         out = []
-        for i in range(0, len(texts), batch):
-            chunk = texts[i : i + batch]
-            toks = [[NLLB[src]] + self.sp.encode(t, out_type=str)[:200] + ["</s>"] for t in chunk]
+        for i in range(0, len(parts), batch):
+            chunk = parts[i : i + batch]
+            toks = [[NLLB[src]] + self.sp.encode(t, out_type=str) + ["</s>"] for t in chunk]
             res = self.tr.translate_batch(
                 toks,
                 target_prefix=[[NLLB[tgt]]] * len(chunk),
@@ -232,54 +306,11 @@ class Translator:
                 if pieces and pieces[0] == NLLB[tgt]:
                     pieces = pieces[1:]
                 out.append(self.sp.decode(pieces).strip())
-        return out
-
-
-GT_URL = "https://translate.googleapis.com/translate_a/single"
-
-
-def google_sr_to_hr(text: str) -> str:
-    """Rewrite text into standard Croatian via Google Translate's free endpoint (Serbian source)."""
-    import urllib.parse
-    import urllib.request
-
-    q = urllib.parse.urlencode({"client": "gtx", "sl": "sr", "tl": "hr", "dt": "t", "q": text})
-    req = urllib.request.Request(f"{GT_URL}?{q}", headers={"User-Agent": BROWSER_UA})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    return "".join(seg[0] for seg in data[0] if seg and seg[0])
-
-
-def normalize_croatian(items, max_new=400, delay=0.3):
-    """Replace Serbian words and ekavica in Croatian-source articles with standard Croatian.
-
-    Results are cached in a["norm"]. On any failure the article keeps its original text,
-    and after repeated failures the step stops for this run (the endpoint may be rate-limiting).
-    """
-    todo = [a for a in items.values() if a["lang"] == "hr" and "norm" not in a and not a.get("expired")][:max_new]
-    done = failures = 0
-    for a in todo:
-        try:
-            if a["summary"]:
-                out = google_sr_to_hr(a["title"] + "\n" + a["summary"])
-                title, _, summary = out.partition("\n")
-                if not summary.strip():  # newline lost, translate separately
-                    title = google_sr_to_hr(a["title"])
-                    summary = google_sr_to_hr(a["summary"])
-            else:
-                title, summary = google_sr_to_hr(a["title"]), ""
-            if title.strip():
-                a["norm"] = {"title": title.strip(), "summary": summary.strip()}
-                done += 1
-            failures = 0
-        except Exception as ex:
-            failures += 1
-            print(f"! normalize failed ({ex})")
-            if failures >= 5:
-                print("! too many failures, keeping original Croatian text for the rest")
-                break
-        time.sleep(delay)
-    print(f"normalized {done} Croatian articles ({len(todo) - done} kept original)")
+        rebuilt = [[] for _ in texts]
+        for owner, part in zip(owners, out):
+            if part:
+                rebuilt[owner].append(part)
+        return [" ".join(chunks) for chunks in rebuilt]
 
 
 def wanted(a, lang, cfg):
@@ -307,12 +338,12 @@ def write_api(cfg, articles):
                 continue
             if a.get("only") and ed_id not in a["only"]:
                 continue
-            if a["lang"] == lang:
-                t = a.get("norm") or {"title": a["title"], "summary": a["summary"]}
-                translated = False
-            elif lang in a["tr"]:
+            if lang in a["tr"]:
                 t = a["tr"][lang]
-                translated = True
+                translated = a["lang"] != lang
+            elif a["lang"] == lang:
+                t = {"title": a["title"], "summary": a["summary"]}
+                translated = False
             else:
                 continue
             row = {
@@ -345,7 +376,6 @@ def main():
     ap.add_argument("--no-translate", action="store_true")
     ap.add_argument("--per-feed", type=int, default=12)
     ap.add_argument("--limit", type=int, default=0, help="translate at most N articles (testing)")
-    ap.add_argument("--no-normalize", action="store_true", help="skip Croatian standardization")
     args = ap.parse_args()
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -358,9 +388,10 @@ def main():
         for old in json.loads(OUT.read_text(encoding="utf-8")).get("articles", []):
             new = items.get(old["id"])
             if not new:
-                old.pop("body", None)
+                if is_advertisement(old.get("title", ""), old.get("summary", "")):
+                    continue
                 old.pop("bodyTries", None)
-                old["tr"] = {k: {"title": v["title"], "summary": v["summary"]} for k, v in old.get("tr", {}).items()}
+                old["tr"] = {k: {"title": v["title"], "summary": v["summary"], "body": v.get("body", "")} for k, v in old.get("tr", {}).items()}
                 if now - datetime.fromisoformat(old["published"]) >= ARCHIVE_AGE:
                     # stays in articles.json until archive_release.py confirms the upload, then it is removed
                     old["expired"] = True
@@ -368,14 +399,18 @@ def main():
                 elif old["source"] in live_sources:
                     items[old["id"]] = old
                 continue
-            if (old.get("title"), old.get("summary")) != (new["title"], new["summary"]):
+            if (old.get("title"), old.get("summary"), old.get("body")) != (new["title"], new["summary"], new["body"]):
                 continue  # text changed: translate again
-            new["tr"] = {k: {"title": v["title"], "summary": v["summary"]} for k, v in old.get("tr", {}).items()}
-            if "norm" in old:
-                new["norm"] = old["norm"]
+            new["tr"] = {
+                k: {"title": v["title"], "summary": v["summary"], "body": v.get("body", "")}
+                for k, v in old.get("tr", {}).items()
+                if v.get("body")
+            }
 
-    if not args.no_normalize:
-        normalize_croatian(items)
+    # Migrate retained records from older pipeline outputs that did not store RSS bodies.
+    for article in items.values():
+        article.setdefault("body", article.get("summary", ""))
+        article.setdefault("tr", {})
 
     if not args.no_translate:
         translator = Translator(Path(args.model))
@@ -385,15 +420,16 @@ def main():
         if args.limit:
             pending = pending[: args.limit]
         for tgt in langs:
-            todo = [a for a in pending if a["lang"] != tgt and tgt not in a["tr"] and wanted(a, tgt, cfg)]
+            todo = [a for a in pending if (tgt not in a["tr"] or (a["body"] and not a["tr"][tgt].get("body"))) and wanted(a, tgt, cfg)]
             for src in {a["lang"] for a in todo}:
                 group = [a for a in todo if a["lang"] == src]
                 titles = translator.run([a["title"] for a in group], src, tgt)
                 sums = translator.run([a["summary"] or "" for a in group], src, tgt)
+                bodies = translator.run([a["body"] or "" for a in group], src, tgt)
                 if tgt == "sr":
-                    titles, sums = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums]
-                for a, t, s in zip(group, titles, sums):
-                    a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else ""}
+                    titles, sums, bodies = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums], [sr_latin(x) for x in bodies]
+                for a, t, s, b in zip(group, titles, sums, bodies):
+                    a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else "", "body": b}
                 print(f"translated {len(group):3d} {src}->{tgt} ({time.time() - started:.0f}s)")
 
     articles = sorted(items.values(), key=lambda a: a["published"], reverse=True)

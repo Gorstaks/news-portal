@@ -223,13 +223,12 @@
     }
   },
   "categories": [
-    "top",
+    "politics",
     "business",
     "tech",
     "science",
-    "sport",
-    "politics",
-    "showbiz"
+    "showbiz",
+    "sport"
   ],
   "sources": [
     {

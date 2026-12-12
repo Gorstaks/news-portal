@@ -14,9 +14,8 @@ export type Article = {
   published: string;
   title: string;
   summary: string;
-  tr: Partial<Record<Lang, { title: string; summary: string }>>;
-  /** Same-language rewrite into standard Croatian, for Croatian sources. */
-  norm?: { title: string; summary: string };
+  body: string;
+  tr: Partial<Record<Lang, { title: string; summary: string; body: string }>>;
   /** When set, the article appears only in these editions. */
   only?: string[] | null;
   /** Older than 28 days, waiting to be moved into the GitHub release archive. Never shown. */
@@ -49,17 +48,16 @@ export function getArticles(): { generated: string; articles: Article[] } {
   return articlesCache!;
 }
 
-export type View = Article & { shownTitle: string; shownSummary: string; translated: boolean };
+export type View = Article & { shownTitle: string; shownSummary: string; shownBody: string; translated: boolean };
 
 /** Localize an article for the given language. Falls back to the original text if no translation exists. */
 export function localize(a: Article, lang: Lang): View {
-  if (a.lang === lang) {
-    const n = a.norm;
-    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, translated: false };
-  }
   const t = a.tr[lang];
-  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, translated: true };
-  return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };
+  if (a.lang === lang) {
+    return { ...a, shownTitle: t?.title || a.title, shownSummary: t?.summary ?? a.summary, shownBody: t?.body ?? a.body, translated: false };
+  }
+  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, shownBody: t.body ?? a.body, translated: true };
+  return { ...a, shownTitle: a.title, shownSummary: a.summary, shownBody: a.body, translated: false };
 }
 
 /** Interleave publishers so one outlet cannot fill the whole page. Input must be sorted newest first. */
@@ -99,8 +97,8 @@ function computeForEdition(editionId: string, category: string | null, includeAr
     .filter((a) => !category || a.category === category)
     .filter((a) => !a.only || a.only.includes(editionId))
     .map((a) => localize(a, lang))
-    // hide foreign stories that have no translation yet
-    .filter((a) => a.edition === editionId || a.lang === lang || a.translated);
+    // Every edition is a single-language page. Never show a foreign original as a fallback.
+    .filter((a) => a.lang === lang || a.translated);
   const local = diversify(all.filter((a) => a.edition === editionId));
   const world = diversify(all.filter((a) => a.edition !== editionId));
   return { lang, local, world };
@@ -124,7 +122,7 @@ export function pageSelection(editionId: string, category: string | null) {
  */
 export function allForEdition(editionId: string) {
   const seen = new Map<string, View>();
-  for (const c of [null, ...getConfig().categories.filter((c) => c !== "top")]) {
+  for (const c of getConfig().categories.filter((c) => c !== "top")) {
     const { lead, hnl, localRest, worldList } = pageSelection(editionId, c);
     for (const a of [lead, ...hnl, ...localRest, ...worldList]) if (a) seen.set(a.id, a);
   }

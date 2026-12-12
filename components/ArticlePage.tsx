@@ -37,8 +37,8 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
           <EditionSwitcher current={edition} label={ui.edition} editions={editions} category={null} />
         </div>
         <nav className="wrap cats">
-          {cfg.categories.map((c) => (
-            <Link key={c} href={c === "top" ? `/${edition}/` : `/${edition}/${c}/`} className={c === a.category ? "active" : ""}>
+          {cfg.categories.filter((c) => c !== "top").map((c) => (
+            <Link key={c} href={`/${edition}/${c}/`} className={(a.category === "top" ? c === "politics" : c === a.category) ? "active" : ""}>
               {ui.categories[c]}
             </Link>
           ))}
@@ -55,6 +55,11 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
           <h1>{a.shownTitle}</h1>
           {a.image && <img className="hero" src={a.image} alt="" referrerPolicy="no-referrer" />}
           {a.shownSummary && <p className="lede">{a.shownSummary}</p>}
+          {a.shownBody && a.shownBody !== a.shownSummary && (
+            <div className="article-body">
+              {a.shownBody.split(/\n{2,}/).map((paragraph, i) => paragraph.trim() && <p key={i}>{paragraph.trim()}</p>)}
+            </div>
+          )}
           {a.translated && (
             <div className="tag">
               {ui.translatedFrom} {langName(lang, a.lang)}

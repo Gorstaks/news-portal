@@ -9,5 +9,5 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: { params: Promise<{ edition: string }> }) {
   const { edition } = await params;
-  return <EditionPage edition={edition} category={null} />;
+  return <EditionPage edition={edition} category="politics" />;
 }

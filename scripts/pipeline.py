@@ -399,12 +399,12 @@ def main():
                 elif old["source"] in live_sources:
                     items[old["id"]] = old
                 continue
-            if (old.get("title"), old.get("summary"), old.get("body")) != (new["title"], new["summary"], new["body"]):
+            if (old.get("title"), old.get("summary")) != (new["title"], new["summary"]):
                 continue  # text changed: translate again
+            same_body = old.get("body") == new["body"]
             new["tr"] = {
-                k: {"title": v["title"], "summary": v["summary"], "body": v.get("body", "")}
+                k: {"title": v["title"], "summary": v["summary"], "body": v.get("body", "") if same_body else ""}
                 for k, v in old.get("tr", {}).items()
-                if v.get("body")
             }
 
     # Migrate retained records from older pipeline outputs that did not store RSS bodies.
@@ -420,17 +420,35 @@ def main():
         if args.limit:
             pending = pending[: args.limit]
         for tgt in langs:
-            todo = [a for a in pending if (tgt not in a["tr"] or (a["body"] and not a["tr"][tgt].get("body"))) and wanted(a, tgt, cfg)]
+            todo = [
+                a for a in pending
+                if wanted(a, tgt, cfg) and (
+                    tgt not in a["tr"]
+                    or (now - datetime.fromisoformat(a["published"]) <= MAX_AGE and a["body"] and not a["tr"][tgt].get("body"))
+                )
+            ]
             for src in {a["lang"] for a in todo}:
                 group = [a for a in todo if a["lang"] == src]
-                titles = translator.run([a["title"] for a in group], src, tgt)
-                sums = translator.run([a["summary"] or "" for a in group], src, tgt)
-                bodies = translator.run([a["body"] or "" for a in group], src, tgt)
-                if tgt == "sr":
-                    titles, sums, bodies = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums], [sr_latin(x) for x in bodies]
-                for a, t, s, b in zip(group, titles, sums, bodies):
-                    a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else "", "body": b}
-                print(f"translated {len(group):3d} {src}->{tgt} ({time.time() - started:.0f}s)")
+                missing_text = [a for a in group if tgt not in a["tr"]]
+                missing_body = [
+                    a for a in group
+                    if a["body"] and now - datetime.fromisoformat(a["published"]) <= MAX_AGE
+                    and not a["tr"].get(tgt, {}).get("body")
+                ]
+                if missing_text:
+                    titles = translator.run([a["title"] for a in missing_text], src, tgt)
+                    sums = translator.run([a["summary"] or "" for a in missing_text], src, tgt)
+                    if tgt == "sr":
+                        titles, sums = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums]
+                    for a, t, s in zip(missing_text, titles, sums):
+                        a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else "", "body": ""}
+                if missing_body:
+                    bodies = translator.run([a["body"] for a in missing_body], src, tgt)
+                    if tgt == "sr":
+                        bodies = [sr_latin(x) for x in bodies]
+                    for a, body in zip(missing_body, bodies):
+                        a["tr"].setdefault(tgt, {"title": a["title"], "summary": a["summary"], "body": ""})["body"] = body
+                print(f"translated {len(missing_text):3d} {src}->{tgt}, full text {len(missing_body):3d} ({time.time() - started:.0f}s)")
 
     articles = sorted(items.values(), key=lambda a: a["published"], reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)

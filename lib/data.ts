@@ -94,6 +94,7 @@ function computeForEdition(editionId: string, category: string | null, includeAr
   const cutoff = new Date(generated).getTime() - LIST_DAYS * 86_400_000;
   const all = articles
     .filter((a) => includeArchive || new Date(a.published).getTime() >= cutoff)
+    .filter((a) => a.category !== "top")
     .filter((a) => !category || a.category === category)
     .filter((a) => !a.only || a.only.includes(editionId))
     .map((a) => localize(a, lang))

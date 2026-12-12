@@ -153,6 +153,8 @@ def feed_jobs(cfg, per_feed):
                 if not ed.get("gn"):
                     continue
                 for category, topic in src["topics"].items():
+                    if category == "top":
+                        continue
                     url = (f"https://news.google.com/rss/headlines/section/topic/{topic}?{ed['gn']}" if topic
                            else f"https://news.google.com/rss?{ed['gn']}")
                     limit = GNEWS_SPORT_PER_FEED if category == "sport" else GNEWS_PER_FEED
@@ -165,6 +167,8 @@ def feed_jobs(cfg, per_feed):
                         jobs.append((src, url, category, ed_id, ed["lang"], GNEWS_PER_FEED, None))
             continue
         for feed in src["feeds"]:
+            if feed["category"] == "top":
+                continue
             match = re.compile(feed["match"], re.I) if feed.get("match") else None
             jobs.append((src, feed["url"], feed["category"], src["edition"], src["lang"], per_feed, match))
     return jobs
@@ -334,7 +338,7 @@ def write_api(cfg, articles):
         lang = ed["lang"]
         rows, shards = [], {}
         for a in articles:
-            if a.get("expired"):
+            if a.get("expired") or a["category"] == "top":
                 continue
             if a.get("only") and ed_id not in a["only"]:
                 continue
@@ -388,6 +392,8 @@ def main():
         for old in json.loads(OUT.read_text(encoding="utf-8")).get("articles", []):
             new = items.get(old["id"])
             if not new:
+                if old.get("category") == "top":
+                    continue
                 if is_advertisement(old.get("title", ""), old.get("summary", "")):
                     continue
                 old.pop("bodyTries", None)

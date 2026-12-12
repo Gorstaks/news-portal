@@ -29,6 +29,9 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Check pipeline syntax
+        run: python -m py_compile scripts/pipeline.py
+
       - run: pip install -r requirements.txt
 
       # NLLB translation model (about 600 MB), cached between runs
@@ -92,7 +95,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Runs started by schedule or by hand keep themselves going: count down an hour, then start the next run.
+  # Runs started by schedule or by hand keep themselves going: start the next run after each deploy.
   # Pushes build once and do not chain. Cancelling a run stops the chain; the hourly cron restarts it.
   loop:
     needs: deploy
@@ -106,12 +109,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - name: Count down one hour
-        run: |
-          for left in 60 55 50 45 40 35 30 25 20 15 10 5; do
-            echo "next run in $left min"
-            sleep 300
-          done
       - name: Start the next run
         run: |
           # another run (cron or manual) may already be going; then it carries the chain

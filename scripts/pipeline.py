@@ -29,6 +29,7 @@ GNEWS_PER_FEED = 15
 GNEWS_SPORT_PER_FEED = 35  # sport gets more room
 SUMMARY_CHARS = 1000  # feeds send short teasers; show them whole, cap only as a safety net
 BODY_SLICE = 8  # full texts translated per language pair before the time budget is checked again
+TITLE_SLICE = 48  # titles+summaries translated per language pair before the time budget is checked again
 NLLB = {
     "en": "eng_Latn", "es": "spa_Latn", "pt": "por_Latn", "fr": "fra_Latn", "de": "deu_Latn", "it": "ita_Latn",
     "nl": "nld_Latn", "pl": "pol_Latn", "ru": "rus_Cyrl", "uk": "ukr_Cyrl", "tr": "tur_Latn", "ar": "arb_Arab",
@@ -377,6 +378,8 @@ def main():
     ap.add_argument("--no-translate", action="store_true")
     ap.add_argument("--per-feed", type=int, default=12)
     ap.add_argument("--limit", type=int, default=0, help="translate at most N articles (testing)")
+    ap.add_argument("--title-minutes", type=float, default=35,
+                    help="time budget for title/summary translation; the rest waits for the next run")
     ap.add_argument("--body-minutes", type=float, default=25,
                     help="time budget for full-text translation; the rest waits for the next run")
     args = ap.parse_args()
@@ -427,17 +430,35 @@ def main():
             return now - datetime.fromisoformat(a["published"]) <= MAX_AGE
 
         # Titles and summaries first: a story needs them to appear in an edition at all.
+        # Newest first, in slices taken round-robin across language pairs, within a time budget.
+        # Without a budget a large backlog ran past the job timeout; articles.json is only written at
+        # the end, so every cancelled run lost all of its work and the next run started over.
+        title_deadline = started + args.title_minutes * 60
+        title_queues = {}
         for tgt in langs:
-            todo = [a for a in pending if wanted(a, tgt, cfg) and tgt not in a["tr"]]
-            for src in sorted({a["lang"] for a in todo}):
-                group = [a for a in todo if a["lang"] == src]
+            for a in pending:
+                if wanted(a, tgt, cfg) and tgt not in a["tr"]:
+                    title_queues.setdefault((tgt, a["lang"]), []).append(a)
+        titled = 0
+        while title_queues and time.time() < title_deadline:
+            for key in list(title_queues):
+                if time.time() >= title_deadline:
+                    break
+                tgt, src = key
+                group, rest = title_queues[key][:TITLE_SLICE], title_queues[key][TITLE_SLICE:]
+                if rest:
+                    title_queues[key] = rest
+                else:
+                    del title_queues[key]
                 titles = translator.run([a["title"] for a in group], src, tgt)
                 sums = translator.run([a["summary"] or "" for a in group], src, tgt)
                 if tgt == "sr":
                     titles, sums = [sr_latin(x) for x in titles], [sr_latin(x) for x in sums]
                 for a, t, s in zip(group, titles, sums):
                     a["tr"][tgt] = {"title": t, "summary": s if a["summary"] else "", "body": ""}
-                print(f"translated {len(group):3d} {src}->{tgt} ({time.time() - started:.0f}s)")
+                titled += len(group)
+        title_left = sum(len(q) for q in title_queues.values())
+        print(f"translated {titled} titles, {title_left} left for the next run ({time.time() - started:.0f}s)")
 
         # Full texts are long. Translate them newest first, in small slices taken round-robin across
         # language pairs so every edition makes progress, and stop at the time budget. Stories left

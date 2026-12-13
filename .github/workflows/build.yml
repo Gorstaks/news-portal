@@ -80,11 +80,14 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Runs started by schedule or by hand keep themselves going: count down an hour, then start the next run.
-  # Pushes build once and do not chain. Cancelling a run stops the chain; the hourly cron restarts it.
+  # Every run (push, schedule or manual) keeps the site going: count down an hour, then start the next run.
+  # always(): the chain survives a failed or cancelled build. GitHub cancels a pending job in the "pages"
+  # group whenever a newer one queues (e.g. several pushes in a row), and that used to end the chain.
+  # Only one chain survives: a run that finds another active run at the end of its countdown steps aside.
+  # To stop the loop, disable the workflow in the Actions tab. The hourly cron is a backup restart.
   loop:
     needs: deploy
-    if: ${{ !cancelled() && github.event_name != 'push' }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     permissions:
@@ -94,17 +97,20 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # always() on the steps too: in a cancelled run, steps without it are skipped
       - name: Count down one hour
+        if: ${{ always() }}
         run: |
           for left in 60 55 50 45 40 35 30 25 20 15 10 5; do
             echo "next run in $left min"
             sleep 300
           done
       - name: Start the next run
+        if: ${{ always() }}
         run: |
-          # another run (cron or manual) may already be going; then it carries the chain
-          others=$(gh run list --workflow build.yml --limit 20 --json databaseId,status,event \
-            --jq '[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status != "completed") | select(.event != "push")] | length')
+          # another run (push, cron or manual) may already be queued or going; it carries the chain
+          others=$(gh run list --workflow build.yml --limit 20 --json databaseId,status \
+            --jq '[.[] | select(.databaseId != ${{ github.run_id }}) | select(.status != "completed")] | length')
           if [ "$others" -gt 0 ]; then
             echo "$others other run(s) active, not starting another"
           else

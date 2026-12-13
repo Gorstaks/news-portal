@@ -88,8 +88,11 @@ function computeForEdition(editionId: string, category: string | null, includeAr
     .filter((a) => !category || a.category === category)
     .filter((a) => a.lang === lang)
     .map(localize)
-  const local = diversify(all.filter((a) => a.edition === editionId));
-  const world = diversify(all.filter((a) => a.edition !== editionId));
+  // every listed story should have a picture; fall back to all stories only while too few have one
+  const pics = all.filter((a) => a.image);
+  const shown = pics.length >= 6 ? pics : all;
+  const local = diversify(shown.filter((a) => a.edition === editionId));
+  const world = diversify(shown.filter((a) => a.edition !== editionId));
   return { lang, local, world };
 }
 

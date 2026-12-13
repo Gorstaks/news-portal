@@ -20,7 +20,7 @@ The mapping is in `lib/editions.ts`.
 
 ## Story pages and sharing
 
-Front pages show only headlines and pictures (Google News items have no picture). Each headline opens a page on this
+Front pages show only headlines and pictures. Google News feeds carry neither picture nor text, so `scripts/pipeline.py` resolves each new Google News link to the publisher's article (`googlenewsdecoder`) and takes its `og:image` and `og:description`; stories without a picture are left off the front pages. Each headline opens a page on this
 site (`/<edition>/a/<id>/`) with the full text the publisher puts in its RSS feed (Google News feeds carry none), share
 buttons, and a link to the original. That link first opens a dialog saying the reader is leaving trach.info. That is all the text shown; nothing is scraped from the publisher's site. Shared links and social previews (Open Graph) point to trach.info.
 

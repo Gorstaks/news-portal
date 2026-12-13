@@ -1,1 +1,2 @@
 feedparser
+googlenewsdecoder==0.2.2

@@ -185,6 +185,7 @@ def fetch(cfg, per_feed):
                 continue
             items[aid] = {
                 "id": aid,
+                "google": bool(google),
                 "source": src["id"],
                 "sourceName": name,
                 "edition": ed_id,
@@ -205,6 +206,85 @@ def fetch(cfg, per_feed):
     print(f"{gn} Google News stories, {skipped_paywall} skipped as paywalled")
     return items
 
+
+RESOLVE_MAX = 600  # Google News links resolved per run; the rest wait for the next run
+RESOLVE_TRIES = 2  # give up on a link after this many failed runs
+META = re.compile(r"<meta\b[^>]*>", re.I)
+ATTR = re.compile(r'(\w[\w:-]*)\s*=\s*("([^"]*)"|\'([^\']*)\')')
+
+
+def page_meta(url: str) -> dict:
+    """og:image and og:description of a publisher page (first 600 kB only)."""
+    import urllib.request
+
+    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA, "Accept-Language": "en"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        raw = r.read(600_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+    found = {}
+    for tag in META.findall(raw):
+        attrs = {m.group(1).lower(): html.unescape(m.group(3) if m.group(3) is not None else m.group(4)) for m in ATTR.finditer(tag)}
+        key = (attrs.get("property") or attrs.get("name") or "").lower()
+        if key in ("og:image", "twitter:image", "og:description", "description") and attrs.get("content"):
+            found.setdefault(key, attrs["content"].strip())
+    return {
+        "image": found.get("og:image") or found.get("twitter:image") or "",
+        "summary": found.get("og:description") or found.get("description") or "",
+    }
+
+
+def resolve_google(items, paywalled):
+    """Google News feeds have no picture or text: find the publisher's article and read its preview metadata."""
+    from googlenewsdecoder import gnewsdecoder
+
+    todo = [a for a in items.values() if a.get("google") and not a.get("resolved") and not a.get("expired")]
+    todo.sort(key=lambda a: a["published"], reverse=True)
+    links = list(dict.fromkeys(a["url"] for a in todo))[:RESOLVE_MAX]
+    if not links:
+        return
+
+    def decode(chunk):
+        try:
+            res = gnewsdecoder(chunk, interval=None, timeout=15)
+            res = res if isinstance(res, list) else [res]
+            return [r.get("decoded_url") if r.get("success") else None for r in res]
+        except Exception as ex:
+            print(f"! decode failed ({ex})")
+            return [None] * len(chunk)
+
+    chunks = [links[i : i + 20] for i in range(0, len(links), 20)]
+    with ThreadPoolExecutor(4) as pool:
+        decoded = dict(zip(links, (u for part in pool.map(decode, chunks) for u in part)))
+
+    def meta(url):
+        if not url or paywalled(domain(url)):
+            return None
+        try:
+            return page_meta(url)
+        except Exception:
+            return None
+
+    real = [u for u in dict.fromkeys(decoded.values()) if u]
+    with ThreadPoolExecutor(12) as pool:
+        metas = dict(zip(real, pool.map(meta, real)))
+
+    ok = 0
+    for a in todo:
+        if a["url"] not in decoded:
+            continue  # over this run's budget
+        real_url = decoded[a["url"]]
+        m = metas.get(real_url) if real_url else None
+        if m and m["image"]:
+            a["url"], a["image"] = real_url, m["image"]
+            a["summary"] = short(clean(m["summary"]), SUMMARY_CHARS)
+            a["resolved"] = True
+            ok += 1
+        else:
+            a["resolveTries"] = a.get("resolveTries", 0) + 1
+            if real_url:
+                a["url"] = real_url
+            if a["resolveTries"] >= RESOLVE_TRIES:
+                a["resolved"] = True
+    print(f"resolved {len(links)} Google News links: {sum(1 for u in decoded.values() if u)} decoded, {ok} stories got a picture")
 
 def write_api(cfg, articles):
     """Per edition, already localized: api/<edition>.json lists the last 3 days (embed widget, third parties);
@@ -268,8 +348,13 @@ def main():
     now = datetime.now(timezone.utc)
     if OUT.exists():
         for old in json.loads(OUT.read_text(encoding="utf-8")).get("articles", []):
-            if old["id"] in items:
-                continue  # fetched again this run
+            new = items.get(old["id"])
+            if new is not None:
+                # fetched again this run: keep what earlier runs found on the publisher page
+                for key in ("url", "image", "summary", "resolved", "resolveTries"):
+                    if key in old and (key != "summary" or old.get("resolved")) and (key != "image" or old.get("image")):
+                        new[key] = old[key]
+                continue
             for key in ("body", "bodyTries", "tr", "norm", "only"):
                 old.pop(key, None)
             if now - datetime.fromisoformat(old["published"]) >= ARCHIVE_AGE:
@@ -278,6 +363,9 @@ def main():
                 items[old["id"]] = old
             elif old["edition"] in cfg["editions"] and old["category"] in sections.get(old["source"], ()):
                 items[old["id"]] = old
+    paywalls = set(cfg.get("paywallDomains", []))
+    resolve_google(items, lambda host: any(host == d or host.endswith("." + d) for d in paywalls))
+
     articles = sorted(items.values(), key=lambda a: a["published"], reverse=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(

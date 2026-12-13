@@ -1,10 +1,9 @@
 import Link from "next/link";
 import type { View } from "@/lib/data";
-import { UI, langName, type Lang } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
 import Time from "./Time";
 
 export default function Card({ a, lang, edition, lead = false }: { a: View; lang: Lang; edition: string; lead?: boolean }) {
-  const ui = UI[lang];
   const href = `/${edition}/a/${a.id}/`;
   return (
     <article className={lead ? "card lead" : "card"}>
@@ -20,11 +19,6 @@ export default function Card({ a, lang, edition, lead = false }: { a: View; lang
         <h3>
           <Link href={href}>{a.shownTitle}</Link>
         </h3>
-        {a.translated && (
-          <div className="tag">
-            {ui.translatedFrom} {langName(lang, a.lang)}
-          </div>
-        )}
       </div>
     </article>
   );

@@ -50,8 +50,7 @@ export default function WidgetPage() {
       <h2>JSON</h2>
       <p>
         For your own layout, read <code>https://trach.info/api/&lt;edition&gt;.json</code>, for example{" "}
-        <a href="/api/us.json">/api/us.json</a>. It is already translated into the edition&apos;s language,
-        updated every few hours, and open to cross-origin requests. Please keep the link to the original article and
+        <a href="/api/us.json">/api/us.json</a>. It is updated every few hours, and open to cross-origin requests. Please keep the link to the original article and
         credit trach.info.
       </p>
 

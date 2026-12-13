@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { forEdition, getConfig, type View } from "@/lib/data";
-import { UI, langName } from "@/lib/i18n";
+import { UI } from "@/lib/i18n";
 import { dirOf } from "@/lib/editions";
 import EditionSwitcher from "./EditionSwitcher";
 import LeaveLink from "./LeaveLink";
@@ -55,11 +55,6 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
           <h1>{a.shownTitle}</h1>
           {a.image && <img className="hero" src={a.image} alt="" referrerPolicy="no-referrer" />}
           {a.shownSummary && <p className="lede">{a.shownSummary}</p>}
-          {a.translated && (
-            <div className="tag">
-              {ui.translatedFrom} {langName(lang, a.lang)}
-            </div>
-          )}
           <ShareBar
             url={`${SITE}/${edition}/a/${a.id}/`}
             title={a.shownTitle}

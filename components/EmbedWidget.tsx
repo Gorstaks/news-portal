@@ -16,7 +16,6 @@ type Row = {
   category: string;
   published: string;
   local: boolean;
-  translated: boolean;
 };
 type Doc = { edition: string; lang: Lang; articles: Row[] };
 

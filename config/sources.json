@@ -1,464 +1,230 @@
 {
-  "languages": [
-    "en",
-    "es",
-    "pt",
-    "fr",
-    "de",
-    "it",
-    "nl",
-    "pl",
-    "ru",
-    "uk",
-    "tr",
-    "ar",
-    "hi",
-    "zh",
-    "ja",
-    "ko",
-    "id",
-    "hr",
-    "sr",
-    "sl"
-  ],
-  "editions": {
-    "us": {
-      "name": "United States",
-      "lang": "en",
-      "gn": "hl=en-US&gl=US&ceid=US:en"
-    },
-    "gb": {
-      "name": "United Kingdom",
-      "lang": "en",
-      "gn": "hl=en-GB&gl=GB&ceid=GB:en"
-    },
-    "ca": {
-      "name": "Canada",
-      "lang": "en",
-      "gn": "hl=en-CA&gl=CA&ceid=CA:en"
-    },
-    "au": {
-      "name": "Australia",
-      "lang": "en",
-      "gn": "hl=en-AU&gl=AU&ceid=AU:en"
-    },
-    "nz": {
-      "name": "New Zealand",
-      "lang": "en",
-      "gn": "hl=en-NZ&gl=NZ&ceid=NZ:en"
-    },
-    "ie": {
-      "name": "Ireland",
-      "lang": "en",
-      "gn": "hl=en-IE&gl=IE&ceid=IE:en"
-    },
-    "za": {
-      "name": "South Africa",
-      "lang": "en",
-      "gn": "hl=en-ZA&gl=ZA&ceid=ZA:en"
-    },
-    "sg": {
-      "name": "Singapore",
-      "lang": "en",
-      "gn": "hl=en-SG&gl=SG&ceid=SG:en"
-    },
-    "ph": {
-      "name": "Philippines",
-      "lang": "en",
-      "gn": "hl=en-PH&gl=PH&ceid=PH:en"
-    },
-    "in": {
-      "name": "भारत",
-      "lang": "hi",
-      "gn": "hl=hi&gl=IN&ceid=IN:hi"
-    },
-    "es": {
-      "name": "España",
-      "lang": "es",
-      "gn": "hl=es&gl=ES&ceid=ES:es"
-    },
-    "mx": {
-      "name": "México",
-      "lang": "es",
-      "gn": "hl=es-419&gl=MX&ceid=MX:es-419"
-    },
-    "ar": {
-      "name": "Argentina",
-      "lang": "es",
-      "gn": "hl=es-419&gl=AR&ceid=AR:es-419"
-    },
-    "co": {
-      "name": "Colombia",
-      "lang": "es",
-      "gn": "hl=es-419&gl=CO&ceid=CO:es-419"
-    },
-    "cl": {
-      "name": "Chile",
-      "lang": "es",
-      "gn": "hl=es-419&gl=CL&ceid=CL:es-419"
-    },
-    "pe": {
-      "name": "Perú",
-      "lang": "es",
-      "gn": "hl=es-419&gl=PE&ceid=PE:es-419"
-    },
-    "ve": {
-      "name": "Venezuela",
-      "lang": "es",
-      "gn": "hl=es-419&gl=VE&ceid=VE:es-419"
-    },
-    "br": {
-      "name": "Brasil",
-      "lang": "pt",
-      "gn": "hl=pt-BR&gl=BR&ceid=BR:pt-419"
-    },
-    "pt": {
-      "name": "Portugal",
-      "lang": "pt",
-      "gn": "hl=pt-PT&gl=PT&ceid=PT:pt-150"
-    },
-    "fr": {
-      "name": "France",
-      "lang": "fr",
-      "gn": "hl=fr&gl=FR&ceid=FR:fr"
-    },
-    "be": {
-      "name": "Belgique",
-      "lang": "fr",
-      "gn": "hl=fr&gl=BE&ceid=BE:fr"
-    },
-    "de": {
-      "name": "Deutschland",
-      "lang": "de",
-      "gn": "hl=de&gl=DE&ceid=DE:de"
-    },
-    "at": {
-      "name": "Österreich",
-      "lang": "de",
-      "gn": "hl=de&gl=AT&ceid=AT:de"
-    },
-    "ch": {
-      "name": "Schweiz",
-      "lang": "de",
-      "gn": "hl=de&gl=CH&ceid=CH:de"
-    },
-    "it": {
-      "name": "Italia",
-      "lang": "it",
-      "gn": "hl=it&gl=IT&ceid=IT:it"
-    },
-    "nl": {
-      "name": "Nederland",
-      "lang": "nl",
-      "gn": "hl=nl&gl=NL&ceid=NL:nl"
-    },
-    "pl": {
-      "name": "Polska",
-      "lang": "pl",
-      "gn": "hl=pl&gl=PL&ceid=PL:pl"
-    },
-    "ru": {
-      "name": "Россия",
-      "lang": "ru",
-      "gn": "hl=ru&gl=RU&ceid=RU:ru"
-    },
-    "ua": {
-      "name": "Україна",
-      "lang": "uk",
-      "gn": "hl=uk&gl=UA&ceid=UA:uk"
-    },
-    "tr": {
-      "name": "Türkiye",
-      "lang": "tr",
-      "gn": "hl=tr&gl=TR&ceid=TR:tr"
-    },
-    "sa": {
-      "name": "السعودية",
-      "lang": "ar",
-      "gn": "hl=ar&gl=SA&ceid=SA:ar"
-    },
-    "eg": {
-      "name": "مصر",
-      "lang": "ar",
-      "gn": "hl=ar&gl=EG&ceid=EG:ar"
-    },
-    "ae": {
-      "name": "الإمارات",
-      "lang": "ar",
-      "gn": "hl=ar&gl=AE&ceid=AE:ar"
-    },
-    "cn": {
-      "name": "中国",
-      "lang": "zh",
-      "gn": "hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
-    },
-    "jp": {
-      "name": "日本",
-      "lang": "ja",
-      "gn": "hl=ja&gl=JP&ceid=JP:ja"
-    },
-    "kr": {
-      "name": "대한민국",
-      "lang": "ko",
-      "gn": "hl=ko&gl=KR&ceid=KR:ko"
-    },
-    "id": {
-      "name": "Indonesia",
-      "lang": "id",
-      "gn": "hl=id&gl=ID&ceid=ID:id"
-    },
-    "hr": {
-      "name": "Hrvatska",
-      "lang": "hr"
-    },
-    "rs": {
-      "name": "Srbija",
-      "lang": "sr",
-      "gn": "hl=sr&gl=RS&ceid=RS:sr"
-    },
-    "si": {
-      "name": "Slovenija",
-      "lang": "sl",
-      "gn": "hl=sl&gl=SI&ceid=SI:sl"
-    }
-  },
-  "categories": [
-    "top",
-    "business",
-    "tech",
-    "science",
-    "sport",
-    "politics",
-    "showbiz"
-  ],
-  "sources": [
-    {
-      "id": "reuters",
-      "name": "Reuters",
-      "edition": "us",
-      "lang": "en",
-      "google": true,
-      "feeds": [
-        {
-          "url": "https://news.google.com/rss/search?q=site:reuters.com+when:2d&hl=en-US&gl=US&ceid=US:en",
-          "category": "top"
-        },
-        {
-          "url": "https://news.google.com/rss/search?q=site:reuters.com/business+when:2d&hl=en-US&gl=US&ceid=US:en",
-          "category": "business"
-        },
-        {
-          "url": "https://news.google.com/rss/search?q=site:reuters.com/sports+when:2d&hl=en-US&gl=US&ceid=US:en",
-          "category": "sport"
-        },
-        {
-          "url": "https://news.google.com/rss/search?q=site:reuters.com/science+when:3d&hl=en-US&gl=US&ceid=US:en",
-          "category": "science"
-        }
-      ]
-    },
-    {
-      "id": "hackernews",
-      "name": "The Hacker News",
-      "edition": "us",
-      "lang": "en",
-      "feeds": [
-        {
-          "url": "https://feeds.feedburner.com/TheHackersNews",
-          "category": "tech"
-        }
-      ]
-    },
-    {
-      "id": "kamenjar",
-      "name": "Kamenjar",
-      "edition": "hr",
-      "lang": "hr",
-      "feeds": [
-        {
-          "url": "https://kamenjar.com/feed/",
-          "category": "top"
-        }
-      ],
-      "only": [
-        "hr"
-      ]
-    },
-    {
-      "id": "bughr",
-      "name": "Bug.hr",
-      "edition": "hr",
-      "lang": "hr",
-      "feeds": [
-        {
-          "url": "https://www.bug.hr/rss",
-          "category": "tech"
-        },
-        {
-          "url": "https://www.bug.hr/rss/biznis",
-          "category": "business"
-        },
-        {
-          "url": "https://www.bug.hr/rss/znanost",
-          "category": "science"
-        },
-        {
-          "url": "https://www.bug.hr/rss/sport",
-          "category": "sport"
-        }
-      ]
-    },
-    {
-      "id": "057info",
-      "name": "057info",
-      "edition": "hr",
-      "lang": "hr",
-      "browser_ua": true,
-      "feeds": [
-        {
-          "url": "https://www.057info.hr/feed/",
-          "category": "top"
-        },
-        {
-          "url": "https://www.057info.hr/sport/feed/",
-          "category": "sport"
-        }
-      ],
-      "only": [
-        "hr"
-      ]
-    },
-    {
-      "id": "indexhr",
-      "name": "Index.hr",
-      "edition": "hr",
-      "lang": "hr",
-      "feeds": [
-        {
-          "url": "https://www.index.hr/rss/vijesti",
-          "category": "politics",
-          "match": "\\b(vlad[aeiu]|sabor|saborsk|premijer|ministar|ministr|HDZ|SDP|Plenkovi|Milanovi|predsjednik|izbor[ia]|strank|zastupnik|koalicij|oporb|Mo\u017eemo|Pantovčak|Banski dvori|EU\\b|Bruxelles|NATO)"
-        },
-        {
-          "url": "https://www.index.hr/rss/magazin",
-          "category": "showbiz",
-          "match": "\\b(zvijezd|pjeva\u010d|pjeva\u010dic|glumac|glumic|slavn|influenser|album|koncert|film|serij|vjen\u010danj|razvod|trudn|Instagram|\u017eurka)"
-        }
-      ],
-      "only": [
-        "hr"
-      ]
-    },
-    {
-      "id": "gnews",
-      "name": "Google News",
-      "google_local": true,
-      "topics": {
-        "top": "",
-        "business": "BUSINESS",
-        "tech": "TECHNOLOGY",
-        "science": "SCIENCE",
-        "sport": "SPORTS",
-        "showbiz": "ENTERTAINMENT"
-      },
-      "queries": {
-        "politics": {
-          "en": "politics",
-          "es": "política",
-          "pt": "política",
-          "fr": "politique",
-          "de": "Politik",
-          "it": "politica",
-          "nl": "politiek",
-          "pl": "polityka",
-          "ru": "политика",
-          "uk": "політика",
-          "tr": "siyaset",
-          "ar": "سياسة",
-          "hi": "राजनीति",
-          "zh": "政治",
-          "ja": "政治",
-          "ko": "정치",
-          "id": "politik",
-          "sr": "politika",
-          "sl": "politika"
-        }
-      }
-    }
-  ],
-  "paywallDomains": [
-    "afr.com",
-    "asahi.com",
-    "barrons.com",
-    "bloomberg.com",
-    "bostonglobe.com",
-    "businessinsider.com",
-    "clarin.com",
-    "corriere.it",
-    "diepresse.com",
-    "economictimes.indiatimes.com",
-    "economist.com",
-    "elmercurio.com",
-    "elmundo.es",
-    "elpais.com",
-    "eltiempo.com",
-    "estadao.com.br",
-    "expansion.com",
-    "expresso.pt",
-    "faz.net",
-    "fd.nl",
-    "folha.uol.com.br",
-    "foreignpolicy.com",
-    "ft.com",
-    "haaretz.com",
-    "handelsblatt.com",
-    "hindustantimes.com",
-    "ilsole24ore.com",
-    "irishtimes.com",
-    "jutarnji.hr",
-    "kommersant.ru",
-    "lanacion.com.ar",
-    "latimes.com",
-    "lefigaro.fr",
-    "lemonde.fr",
-    "lesechos.fr",
-    "liberation.fr",
-    "livemint.com",
-    "mediapart.fr",
-    "newyorker.com",
-    "nikkei.com",
-    "nrc.nl",
-    "nytimes.com",
-    "nzherald.co.nz",
-    "nzz.ch",
-    "oglobo.globo.com",
-    "politico.eu",
-    "publico.pt",
-    "repubblica.it",
-    "rp.pl",
-    "scmp.com",
-    "seattletimes.com",
-    "spiegel.de",
-    "straitstimes.com",
-    "sueddeutsche.de",
-    "tagesspiegel.de",
-    "telegraph.co.uk",
-    "theatlantic.com",
-    "theaustralian.com.au",
-    "theglobeandmail.com",
-    "thehindu.com",
-    "theinformation.com",
-    "thetimes.co.uk",
-    "thetimes.com",
-    "valor.globo.com",
-    "vecernji.hr",
-    "vedomosti.ru",
-    "volkskrant.nl",
-    "washingtonpost.com",
-    "welt.de",
-    "wired.com",
-    "wsj.com",
-    "wyborcza.pl",
-    "zeit.de"
-  ]
+    "languages":  [
+                      "en",
+                      "hr"
+                  ],
+    "editions":  {
+                     "us":  {
+                                "name":  "United States",
+                                "lang":  "en",
+                                "gn":  "hl=en-US&gl=US&ceid=US:en"
+                            },
+                     "gb":  {
+                                "name":  "United Kingdom",
+                                "lang":  "en",
+                                "gn":  "hl=en-GB&gl=GB&ceid=GB:en"
+                            },
+                     "ca":  {
+                                "name":  "Canada",
+                                "lang":  "en",
+                                "gn":  "hl=en-CA&gl=CA&ceid=CA:en"
+                            },
+                     "au":  {
+                                "name":  "Australia",
+                                "lang":  "en",
+                                "gn":  "hl=en-AU&gl=AU&ceid=AU:en"
+                            },
+                     "nz":  {
+                                "name":  "New Zealand",
+                                "lang":  "en",
+                                "gn":  "hl=en-NZ&gl=NZ&ceid=NZ:en"
+                            },
+                     "ie":  {
+                                "name":  "Ireland",
+                                "lang":  "en",
+                                "gn":  "hl=en-IE&gl=IE&ceid=IE:en"
+                            },
+                     "za":  {
+                                "name":  "South Africa",
+                                "lang":  "en",
+                                "gn":  "hl=en-ZA&gl=ZA&ceid=ZA:en"
+                            },
+                     "sg":  {
+                                "name":  "Singapore",
+                                "lang":  "en",
+                                "gn":  "hl=en-SG&gl=SG&ceid=SG:en"
+                            },
+                     "ph":  {
+                                "name":  "Philippines",
+                                "lang":  "en",
+                                "gn":  "hl=en-PH&gl=PH&ceid=PH:en"
+                            },
+                     "hr":  {
+                                "name":  "Hrvatska",
+                                "lang":  "hr"
+                            }
+                 },
+    "categories":  [
+                       "top",
+                       "business",
+                       "tech",
+                       "science",
+                       "sport",
+                       "politics",
+                       "showbiz"
+                   ],
+    "sources":  [
+                    {
+                        "id":  "reuters",
+                        "name":  "Reuters",
+                        "edition":  "us",
+                        "lang":  "en",
+                        "google":  true,
+                        "feeds":  [
+                                      {
+                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com+when:2d&hl=en-US&gl=US&ceid=US:en",
+                                          "category":  "top"
+                                      },
+                                      {
+                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com/business+when:2d&hl=en-US&gl=US&ceid=US:en",
+                                          "category":  "business"
+                                      },
+                                      {
+                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com/sports+when:2d&hl=en-US&gl=US&ceid=US:en",
+                                          "category":  "sport"
+                                      },
+                                      {
+                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com/science+when:3d&hl=en-US&gl=US&ceid=US:en",
+                                          "category":  "science"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "kamenjar",
+                        "name":  "Kamenjar",
+                        "edition":  "hr",
+                        "lang":  "hr",
+                        "feeds":  [
+                                      {
+                                          "category":  "top",
+                                          "url":  "https://kamenjar.com/feed/"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "bughr",
+                        "name":  "Bug.hr",
+                        "edition":  "hr",
+                        "lang":  "hr",
+                        "feeds":  [
+                                      {
+                                          "category":  "tech",
+                                          "url":  "https://www.bug.hr/rss"
+                                      },
+                                      {
+                                          "category":  "business",
+                                          "url":  "https://www.bug.hr/rss/biznis"
+                                      },
+                                      {
+                                          "category":  "science",
+                                          "url":  "https://www.bug.hr/rss/znanost"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "indexhr",
+                        "name":  "Index.hr",
+                        "edition":  "hr",
+                        "lang":  "hr",
+                        "feeds":  [
+                                      {
+                                          "category":  "sport",
+                                          "url":  "https://www.index.hr/rss/sport"
+                                      }
+                                  ]
+                    },
+                    {
+                        "id":  "gnews",
+                        "name":  "Google News",
+                        "google_local":  true,
+                        "topics":  {
+                                       "top":  "",
+                                       "business":  "BUSINESS",
+                                       "tech":  "TECHNOLOGY",
+                                       "science":  "SCIENCE",
+                                       "sport":  "SPORTS",
+                                       "showbiz":  "ENTERTAINMENT"
+                                   },
+                        "queries":  {
+                                        "politics":  {
+                                                         "en":  "politics"
+                                                     }
+                                    }
+                    }
+                ],
+    "paywallDomains":  [
+                           "afr.com",
+                           "asahi.com",
+                           "barrons.com",
+                           "bloomberg.com",
+                           "bostonglobe.com",
+                           "businessinsider.com",
+                           "clarin.com",
+                           "corriere.it",
+                           "diepresse.com",
+                           "economictimes.indiatimes.com",
+                           "economist.com",
+                           "elmercurio.com",
+                           "elmundo.es",
+                           "elpais.com",
+                           "eltiempo.com",
+                           "estadao.com.br",
+                           "expansion.com",
+                           "expresso.pt",
+                           "faz.net",
+                           "fd.nl",
+                           "folha.uol.com.br",
+                           "foreignpolicy.com",
+                           "ft.com",
+                           "haaretz.com",
+                           "handelsblatt.com",
+                           "hindustantimes.com",
+                           "ilsole24ore.com",
+                           "irishtimes.com",
+                           "jutarnji.hr",
+                           "kommersant.ru",
+                           "lanacion.com.ar",
+                           "latimes.com",
+                           "lefigaro.fr",
+                           "lemonde.fr",
+                           "lesechos.fr",
+                           "liberation.fr",
+                           "livemint.com",
+                           "mediapart.fr",
+                           "newyorker.com",
+                           "nikkei.com",
+                           "nrc.nl",
+                           "nytimes.com",
+                           "nzherald.co.nz",
+                           "nzz.ch",
+                           "oglobo.globo.com",
+                           "politico.eu",
+                           "publico.pt",
+                           "repubblica.it",
+                           "rp.pl",
+                           "scmp.com",
+                           "seattletimes.com",
+                           "spiegel.de",
+                           "straitstimes.com",
+                           "sueddeutsche.de",
+                           "tagesspiegel.de",
+                           "telegraph.co.uk",
+                           "theatlantic.com",
+                           "theaustralian.com.au",
+                           "theglobeandmail.com",
+                           "thehindu.com",
+                           "theinformation.com",
+                           "thetimes.co.uk",
+                           "thetimes.com",
+                           "valor.globo.com",
+                           "vecernji.hr",
+                           "vedomosti.ru",
+                           "volkskrant.nl",
+                           "washingtonpost.com",
+                           "welt.de",
+                           "wired.com",
+                           "wsj.com",
+                           "wyborcza.pl",
+                           "zeit.de"
+                       ]
 }

@@ -6,7 +6,7 @@ import ShareBar from "@/components/ShareBar";
 import Time from "@/components/Time";
 import { useEdition } from "@/components/useLang";
 import { EDITIONS, dirOf, editionLang } from "@/lib/editions";
-import { UI, langName, type Lang } from "@/lib/i18n";
+import { UI } from "@/lib/i18n";
 
 type Row = {
   id: string;
@@ -17,8 +17,6 @@ type Row = {
   image: string;
   source: string;
   published: string;
-  translated: boolean;
-  originalLang: Lang;
 };
 
 const STORY = /^\/([a-z]{2})\/a\/([0-9a-f]{16})\/?$/;
@@ -91,11 +89,6 @@ export default function NotFound() {
           <h1>{row.title}</h1>
           {row.image && <img className="hero" src={row.image} alt="" referrerPolicy="no-referrer" />}
           {row.summary && <p className="lede">{row.summary}</p>}
-          {row.translated && (
-            <div className="tag">
-              {ui.translatedFrom} {langName(lang, row.originalLang)}
-            </div>
-          )}
           <ShareBar url={row.page} title={row.title} label={ui.share} copyLabel={ui.copyLink} copiedLabel={ui.copied} />
           <div className="leave-row">
             {row.summary && <p className="tag">{ui.sourceNote}</p>}

@@ -1,19 +1,15 @@
 # trach.info
 
-Automatic, multilingual news portal. No ads, non-commercial.
+Automatic news portal in English and Croatian. No ads, non-commercial.
 
-- `scripts/pipeline.py` fetches RSS feeds from `config/sources.json` and translates headlines and summaries
-  with NLLB-200 (CTranslate2, runs on CPU, no API or quota). Output: `data/articles.json`.
-- Next.js exports a static site with one edition per country: 40 countries in 20 languages (`/us/`, `/hr/`, `/jp/` ...).
+- `scripts/pipeline.py` fetches RSS feeds from `config/sources.json`. Nothing is translated: every story is shown as its publisher
+  wrote it. Output: `data/articles.json`.
+- Next.js exports a static site with one edition per country: 9 English-language countries (`/us/`, `/gb/`, `/ca/`, `/au/`, `/nz/`, `/ie/`, `/za/`, `/sg/`, `/ph/`) and Croatia (`/hr/`).
 - `.github/workflows/build.yml` runs every 3 hours and on each push, then deploys to GitHub Pages.
 
 ## Sources
-
-- **Local news per country:** Google News top stories plus its business, technology, science, sport and
-  entertainment (showbiz) sections plus a politics search, fetched for each edition in that country's language (`gn` parameters on each edition). Google News has no Croatian
-  edition, so Croatia uses its own sources instead.
-- **Croatia only:** Kamenjar, 057info.
-- **Everyone, translated:** Reuters (via Google News search), The Hacker News, Bug.hr.
+- **All editions except Croatia:** Reuters (via Google News search, English only) and Google News (top stories, business, technology, science, sport and entertainment sections plus a politics search, fetched with each edition's `gn` parameters). The site supports only Reuters' language (English) plus Croatian, so no translation is needed.
+- **Croatia (`hr`) only:** Kamenjar and Bug.hr for news (Bug.hr: technology, business, science), Index.hr for sport only. Google News and Reuters are not shown there.
 - Google News items from publishers in `paywallDomains` are skipped. Sources marked `"paywalled": true` are skipped.
 
 ## Choosing the edition
@@ -25,7 +21,7 @@ The mapping is in `lib/editions.ts`.
 ## Story pages and sharing
 
 Front pages show only headlines and pictures (Google News items have no picture). Each headline opens a page on this
-site (`/<edition>/a/<id>/`) with the summary the publisher puts in its RSS feed (translated where needed), share
+site (`/<edition>/a/<id>/`) with the summary the publisher puts in its RSS feed, share
 buttons, and a link to the original. That link first opens a dialog saying the reader is leaving trach.info. Full
 article text is never copied. Shared links and social previews (Open Graph) point to trach.info.
 
@@ -45,20 +41,14 @@ for 7 days), stories younger than 28 days are lost; the release archive is not a
 ```
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python scripts\pipeline.py --no-translate   # fetch only
+.venv\Scripts\python scripts\pipeline.py   # fetch only
 npm install
 npm run dev
 ```
 
-Translation locally on Windows needs the Microsoft Visual C++ Redistributable (x64).
 
 ## Adding a country or language
-
-Add the edition to `config/sources.json` (name, language, Google News `gn` parameters) and its timezones to
-`lib/editions.ts`. A new language also needs interface text in `lib/i18n-more.ts` and an NLLB code in
-`scripts/pipeline.py`.
-
-Translations come from Meta's NLLB-200, licensed CC-BY-NC, which fits non-commercial use only.
+Add the edition to `config/sources.json` (name, language, Google News `gn` parameters) and its timezones to `lib/editions.ts`. A new language also needs interface text in `lib/i18n.ts`. Stories are never translated, so a new language needs its own sources.
 
 ## Live sports
 

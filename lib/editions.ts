@@ -9,8 +9,8 @@ export function editionLang(id: string): Lang {
 }
 
 /** Text direction for a language. */
-export function dirOf(lang: Lang): "rtl" | "ltr" {
-  return lang === "ar" ? "rtl" : "ltr";
+export function dirOf(_lang: Lang): "rtl" | "ltr" {
+  return "ltr";
 }
 
 /** Timezone -> country edition. Covers the main zones of every edition; other zones fall back to language. */
@@ -30,55 +30,16 @@ const zones: Record<string, string[]> = {
   za: ["Africa/Johannesburg"],
   sg: ["Asia/Singapore"],
   ph: ["Asia/Manila"],
-  in: ["Asia/Kolkata", "Asia/Calcutta"],
-  es: ["Europe/Madrid", "Atlantic/Canary", "Africa/Ceuta"],
-  mx: ["America/Mexico_City", "America/Cancun", "America/Merida", "America/Monterrey", "America/Matamoros", "America/Chihuahua",
-    "America/Ciudad_Juarez", "America/Ojinaga", "America/Mazatlan", "America/Bahia_Banderas", "America/Hermosillo", "America/Tijuana"],
-  ar: ["America/Buenos_Aires", "America/Cordoba", "America/Mendoza"],
-  co: ["America/Bogota"],
-  cl: ["America/Santiago", "America/Punta_Arenas", "Pacific/Easter"],
-  pe: ["America/Lima"],
-  ve: ["America/Caracas"],
-  br: ["America/Sao_Paulo", "America/Bahia", "America/Fortaleza", "America/Recife", "America/Belem", "America/Manaus",
-    "America/Cuiaba", "America/Campo_Grande", "America/Porto_Velho", "America/Boa_Vista", "America/Rio_Branco",
-    "America/Araguaina", "America/Maceio", "America/Santarem", "America/Noronha", "America/Eirunepe"],
-  pt: ["Europe/Lisbon", "Atlantic/Azores", "Atlantic/Madeira"],
-  fr: ["Europe/Paris"],
-  be: ["Europe/Brussels"],
-  de: ["Europe/Berlin", "Europe/Busingen"],
-  at: ["Europe/Vienna"],
-  ch: ["Europe/Zurich"],
-  it: ["Europe/Rome"],
-  nl: ["Europe/Amsterdam"],
-  pl: ["Europe/Warsaw"],
-  ru: ["Europe/Moscow", "Europe/Kaliningrad", "Europe/Samara", "Europe/Volgograd", "Europe/Saratov", "Europe/Ulyanovsk",
-    "Europe/Astrakhan", "Europe/Kirov", "Asia/Yekaterinburg", "Asia/Omsk", "Asia/Novosibirsk", "Asia/Barnaul", "Asia/Tomsk",
-    "Asia/Novokuznetsk", "Asia/Krasnoyarsk", "Asia/Irkutsk", "Asia/Chita", "Asia/Yakutsk", "Asia/Khandyga", "Asia/Vladivostok",
-    "Asia/Ust-Nera", "Asia/Magadan", "Asia/Sakhalin", "Asia/Srednekolymsk", "Asia/Kamchatka", "Asia/Anadyr"],
-  ua: ["Europe/Kyiv", "Europe/Kiev", "Europe/Uzhgorod", "Europe/Zaporozhye"],
-  tr: ["Europe/Istanbul", "Asia/Istanbul"],
-  sa: ["Asia/Riyadh"],
-  eg: ["Africa/Cairo"],
-  ae: ["Asia/Dubai"],
-  cn: ["Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing", "Asia/Harbin"],
-  jp: ["Asia/Tokyo"],
-  kr: ["Asia/Seoul"],
-  id: ["Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Jayapura"],
   hr: ["Europe/Zagreb"],
-  rs: ["Europe/Belgrade"],
-  si: ["Europe/Ljubljana"],
 };
 for (const [ed, list] of Object.entries(zones)) for (const z of list) TZ[z] = ed;
 const TZ_PREFIX: [string, string][] = [
   ["America/Indiana/", "us"], ["America/Kentucky/", "us"], ["America/North_Dakota/", "us"],
-  ["America/Argentina/", "ar"], ["Australia/", "au"],
+  ["Australia/", "au"],
 ];
 
 /** Language -> default edition, for visitors whose country has no edition of its own. */
-const LANG_DEFAULT: Record<string, string> = {
-  en: "us", es: "es", pt: "br", fr: "fr", de: "de", it: "it", nl: "nl", pl: "pl", ru: "ru", uk: "ua", tr: "tr",
-  ar: "sa", hi: "in", zh: "cn", ja: "jp", ko: "kr", id: "id", ms: "id", hr: "hr", bs: "hr", sr: "rs", sh: "rs",
-  sl: "si", ca: "es", gl: "es", be: "ru",
+const LANG_DEFAULT: Record<string, string> = { en: "us", hr: "hr", bs: "hr", sr: "hr", sh: "hr", sl: "hr" 
 };
 
 /**

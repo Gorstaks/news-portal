@@ -14,11 +14,6 @@ export type Article = {
   published: string;
   title: string;
   summary: string;
-  tr: Partial<Record<Lang, { title: string; summary: string }>>;
-  /** Same-language rewrite into standard Croatian, for Croatian sources. */
-  norm?: { title: string; summary: string };
-  /** When set, the article appears only in these editions. */
-  only?: string[] | null;
   /** Older than 28 days, waiting to be moved into the GitHub release archive. Never shown. */
   expired?: boolean;
 };
@@ -49,17 +44,11 @@ export function getArticles(): { generated: string; articles: Article[] } {
   return articlesCache!;
 }
 
-export type View = Article & { shownTitle: string; shownSummary: string; translated: boolean };
+export type View = Article & { shownTitle: string; shownSummary: string };
 
-/** Localize an article for the given language. Falls back to the original text if no translation exists. */
-export function localize(a: Article, lang: Lang): View {
-  if (a.lang === lang) {
-    const n = a.norm;
-    return { ...a, shownTitle: n?.title || a.title, shownSummary: n ? n.summary : a.summary, translated: false };
-  }
-  const t = a.tr[lang];
-  if (t) return { ...a, shownTitle: t.title, shownSummary: t.summary, translated: true };
-  return { ...a, shownTitle: a.title, shownSummary: a.summary, translated: false };
+/** Each edition shows stories in its own language only, as the publisher wrote them. */
+export function localize(a: Article): View {
+  return { ...a, shownTitle: a.title, shownSummary: a.summary };
 }
 
 /** Interleave publishers so one outlet cannot fill the whole page. Input must be sorted newest first. */
@@ -97,10 +86,8 @@ function computeForEdition(editionId: string, category: string | null, includeAr
   const all = articles
     .filter((a) => includeArchive || new Date(a.published).getTime() >= cutoff)
     .filter((a) => !category || a.category === category)
-    .filter((a) => !a.only || a.only.includes(editionId))
-    .map((a) => localize(a, lang))
-    // hide foreign stories that have no translation yet
-    .filter((a) => a.edition === editionId || a.lang === lang || a.translated);
+    .filter((a) => a.lang === lang)
+    .map(localize)
   const local = diversify(all.filter((a) => a.edition === editionId));
   const world = diversify(all.filter((a) => a.edition !== editionId));
   return { lang, local, world };

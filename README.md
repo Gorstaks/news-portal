@@ -9,7 +9,7 @@ Automatic news portal in English and Croatian. No ads, non-commercial.
 
 ## Sources
 - **All editions except Croatia:** Reuters (via Google News search, English only) and Google News (business, technology, science and sport sections plus a politics search, fetched with each edition's `gn` parameters). The site supports only Reuters' language (English) plus Croatian, so no translation is needed.
-- **Croatia (`hr`) only:** Kamenjar and Bug.hr for news (Bug.hr: technology, business, science), Index.hr for sport only. Google News and Reuters are not shown there.
+- **Croatia (`hr`) only:** Kamenjar for politics, Bug.hr for technology and science, Index.hr for sport. Google News and Reuters are not shown there.
 - Google News items from publishers in `paywallDomains` are skipped. Sources marked `"paywalled": true` are skipped.
 
 ## Choosing the edition

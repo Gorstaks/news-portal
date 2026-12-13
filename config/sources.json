@@ -110,6 +110,10 @@
                                           "url":  "https://www.bug.hr/rss"
                                       },
                                       {
+                                          "url":  "https://www.bug.hr/rss/biznis",
+                                          "category":  "business"
+                                      },
+                                      {
                                           "category":  "science",
                                           "url":  "https://www.bug.hr/rss/znanost"
                                       }

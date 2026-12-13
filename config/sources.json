@@ -107,15 +107,18 @@
                         "feeds":  [
                                       {
                                           "category":  "tech",
-                                          "url":  "https://www.bug.hr/rss"
+                                          "url":  "https://www.bug.hr/rss",
+                                          "limit":  30
                                       },
                                       {
                                           "url":  "https://www.bug.hr/rss/biznis",
-                                          "category":  "business"
+                                          "category":  "business",
+                                          "limit":  30
                                       },
                                       {
                                           "category":  "science",
-                                          "url":  "https://www.bug.hr/rss/znanost"
+                                          "url":  "https://www.bug.hr/rss/znanost",
+                                          "limit":  30
                                       }
                                   ]
                     },
@@ -127,7 +130,8 @@
                         "feeds":  [
                                       {
                                           "category":  "sport",
-                                          "url":  "https://www.index.hr/rss/sport"
+                                          "url":  "https://www.index.hr/rss/sport",
+                                          "limit":  50
                                       }
                                   ]
                     },

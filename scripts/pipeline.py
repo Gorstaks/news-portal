@@ -79,8 +79,12 @@ def image_of(e) -> str:
     for l in e.get("links", []) or []:
         if l.get("rel") == "enclosure" and str(l.get("type", "")).startswith("image"):
             return l.get("href", "")
-    m = re.search(r'<img[^>]+src="([^"]+)"', e.get("summary", "") or "")
-    return m.group(1) if m else ""
+    # Index.hr and WordPress feeds put the picture as an <img> in the description or content
+    for markup in [e.get("summary", "") or ""] + [c.get("value", "") or "" for c in e.get("content", []) or []]:
+        m = re.search(r'<img[^>]+src="([^"]+)"', markup)
+        if m:
+            return m.group(1)
+    return ""
 
 
 def published_of(e) -> datetime:
@@ -114,7 +118,7 @@ def feed_jobs(cfg, per_feed):
             continue
         for feed in src["feeds"]:
             match = re.compile(feed["match"], re.I) if feed.get("match") else None
-            jobs.append((src, feed["url"], feed["category"], src["edition"], src["lang"], per_feed, match))
+            jobs.append((src, feed["url"], feed["category"], src["edition"], src["lang"], feed.get("limit", per_feed), match))
     return jobs
 
 

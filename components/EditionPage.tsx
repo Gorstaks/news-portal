@@ -5,7 +5,7 @@ import { UI } from "@/lib/i18n";
 import Card from "./Card";
 import EditionSwitcher from "./EditionSwitcher";
 
-export default function EditionPage({ edition, category }: { edition: string; category: string | null }) {
+export default function EditionPage({ edition, category }: { edition: string; category: string }) {
   const cfg = getConfig();
   const { lang, lead, hnl, localRest, worldList } = pageSelection(edition, category);
   const ui = UI[lang];
@@ -24,8 +24,8 @@ export default function EditionPage({ edition, category }: { edition: string; ca
           {cfg.categories.map((c) => (
             <Link
               key={c}
-              href={c === "top" ? `/${edition}/` : `/${edition}/${c}/`}
-              className={(c === "top" ? !category : c === category) ? "active" : ""}
+              href={c === cfg.categories[0] ? `/${edition}/` : `/${edition}/${c}/`}
+              className={c === category ? "active" : ""}
             >
               {ui.categories[c]}
             </Link>

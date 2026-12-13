@@ -22,7 +22,7 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
   const lang = cfg.editions[edition].lang;
   const ui = UI[lang];
   const editions = Object.entries(cfg.editions).map(([id, e]) => ({ id, name: e.name }));
-  const { local, world } = forEdition(edition, a.category === "top" ? null : a.category);
+  const { local, world } = forEdition(edition, a.category);
   const more = [...local, ...world].filter((x) => x.id !== a.id).slice(0, 8);
   // Google News links point at news.google.com; name the publisher instead
   const site = host(a.url) === "news.google.com" ? a.sourceName : host(a.url);
@@ -38,7 +38,7 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
         </div>
         <nav className="wrap cats">
           {cfg.categories.map((c) => (
-            <Link key={c} href={c === "top" ? `/${edition}/` : `/${edition}/${c}/`} className={c === a.category ? "active" : ""}>
+            <Link key={c} href={c === cfg.categories[0] ? `/${edition}/` : `/${edition}/${c}/`} className={c === a.category ? "active" : ""}>
               {ui.categories[c]}
             </Link>
           ))}
@@ -54,7 +54,7 @@ export default function ArticlePage({ edition, a }: { edition: string; a: View }
           </div>
           <h1>{a.shownTitle}</h1>
           {a.image && <img className="hero" src={a.image} alt="" referrerPolicy="no-referrer" />}
-          {a.shownSummary && <p className="lede">{a.shownSummary}</p>}
+          {a.shownSummary && a.shownSummary.split("\n\n").map((p, i) => <p key={i} className="lede">{p}</p>)}
           <ShareBar
             url={`${SITE}/${edition}/a/${a.id}/`}
             title={a.shownTitle}

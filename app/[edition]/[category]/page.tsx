@@ -6,7 +6,7 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   const cfg = getConfig();
   return Object.keys(cfg.editions).flatMap((edition) =>
-    cfg.categories.filter((c) => c !== "top").map((category) => ({ edition, category })),
+    cfg.categories.map((category) => ({ edition, category })),
   );
 }
 

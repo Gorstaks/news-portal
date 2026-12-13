@@ -8,7 +8,7 @@ Automatic news portal in English and Croatian. No ads, non-commercial.
 - `.github/workflows/build.yml` runs every 3 hours and on each push, then deploys to GitHub Pages.
 
 ## Sources
-- **All editions except Croatia:** Reuters (via Google News search, English only) and Google News (top stories, business, technology, science, sport and entertainment sections plus a politics search, fetched with each edition's `gn` parameters). The site supports only Reuters' language (English) plus Croatian, so no translation is needed.
+- **All editions except Croatia:** Reuters (via Google News search, English only) and Google News (business, technology, science and sport sections plus a politics search, fetched with each edition's `gn` parameters). The site supports only Reuters' language (English) plus Croatian, so no translation is needed.
 - **Croatia (`hr`) only:** Kamenjar and Bug.hr for news (Bug.hr: technology, business, science), Index.hr for sport only. Google News and Reuters are not shown there.
 - Google News items from publishers in `paywallDomains` are skipped. Sources marked `"paywalled": true` are skipped.
 
@@ -21,9 +21,8 @@ The mapping is in `lib/editions.ts`.
 ## Story pages and sharing
 
 Front pages show only headlines and pictures (Google News items have no picture). Each headline opens a page on this
-site (`/<edition>/a/<id>/`) with the summary the publisher puts in its RSS feed, share
-buttons, and a link to the original. That link first opens a dialog saying the reader is leaving trach.info. Full
-article text is never copied. Shared links and social previews (Open Graph) point to trach.info.
+site (`/<edition>/a/<id>/`) with the full text the publisher puts in its RSS feed (Google News feeds carry none), share
+buttons, and a link to the original. That link first opens a dialog saying the reader is leaving trach.info. That is all the text shown; nothing is scraped from the publisher's site. Shared links and social previews (Open Graph) point to trach.info.
 
 ## Retention
 

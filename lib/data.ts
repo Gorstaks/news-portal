@@ -111,7 +111,7 @@ export function pageSelection(editionId: string, category: string | null) {
  */
 export function allForEdition(editionId: string) {
   const seen = new Map<string, View>();
-  for (const c of [null, ...getConfig().categories.filter((c) => c !== "top")]) {
+  for (const c of getConfig().categories) {
     const { lead, hnl, localRest, worldList } = pageSelection(editionId, c);
     for (const a of [lead, ...hnl, ...localRest, ...worldList]) if (a) seen.set(a.id, a);
   }

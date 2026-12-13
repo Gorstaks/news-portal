@@ -55,13 +55,11 @@
                             }
                  },
     "categories":  [
-                       "top",
+                       "politics",
                        "business",
                        "tech",
                        "science",
-                       "sport",
-                       "politics",
-                       "showbiz"
+                       "sport"
                    ],
     "sources":  [
                     {
@@ -72,8 +70,8 @@
                         "google":  true,
                         "feeds":  [
                                       {
-                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com+when:2d&hl=en-US&gl=US&ceid=US:en",
-                                          "category":  "top"
+                                          "url":  "https://news.google.com/rss/search?q=site:reuters.com/world+when:2d&hl=en-US&gl=US&ceid=US:en",
+                                          "category":  "politics"
                                       },
                                       {
                                           "url":  "https://news.google.com/rss/search?q=site:reuters.com/business+when:2d&hl=en-US&gl=US&ceid=US:en",
@@ -96,7 +94,7 @@
                         "lang":  "hr",
                         "feeds":  [
                                       {
-                                          "category":  "top",
+                                          "category":  "politics",
                                           "url":  "https://kamenjar.com/feed/"
                                       }
                                   ]
@@ -138,12 +136,10 @@
                         "name":  "Google News",
                         "google_local":  true,
                         "topics":  {
-                                       "top":  "",
                                        "business":  "BUSINESS",
                                        "tech":  "TECHNOLOGY",
                                        "science":  "SCIENCE",
-                                       "sport":  "SPORTS",
-                                       "showbiz":  "ENTERTAINMENT"
+                                       "sport":  "SPORTS"
                                    },
                         "queries":  {
                                         "politics":  {

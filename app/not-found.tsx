@@ -88,7 +88,7 @@ export default function NotFound() {
           </div>
           <h1>{row.title}</h1>
           {row.image && <img className="hero" src={row.image} alt="" referrerPolicy="no-referrer" />}
-          {row.summary && <p className="lede">{row.summary}</p>}
+          {row.summary && row.summary.split("\n\n").map((p, i) => <p key={i} className="lede">{p}</p>)}
           <ShareBar url={row.page} title={row.title} label={ui.share} copyLabel={ui.copyLink} copiedLabel={ui.copied} />
           <div className="leave-row">
             {row.summary && <p className="tag">{ui.sourceNote}</p>}

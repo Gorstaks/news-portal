@@ -25,7 +25,7 @@ MAX_AGE = timedelta(days=3)  # how long an article is listed on the front pages
 ARCHIVE_AGE = timedelta(days=28)  # how long it stays on the site; after that it goes to a GitHub release
 GNEWS_PER_FEED = 15
 GNEWS_SPORT_PER_FEED = 35  # sport gets more room
-SUMMARY_CHARS = 1000  # feeds send short teasers; show them whole, cap only as a safety net
+SUMMARY_CHARS = 30000  # the full text the feed carries; the cap is only a safety net
 UA = "Mozilla/5.0 (compatible; TrachNewsBot/1.0; +https://trach.info)"
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 API_DIR = ROOT / "public" / "api"
@@ -36,6 +36,23 @@ def clean(text: str) -> str:
     text = html.unescape(TAG.sub(" ", text or ""))
     return re.sub(r"\s+", " ", text).strip()
 
+
+def clean_text(markup: str) -> str:
+    """Feed text as plain paragraphs separated by blank lines."""
+    text = re.sub(r"(?i)<br\s*/?>", "\n", markup or "")
+    text = re.sub(r"(?i)</(p|div|h[1-6]|li|blockquote|tr)>", "\n", text)
+    text = html.unescape(TAG.sub(" ", text))
+    lines = (re.sub(r"[^\S\n]+", " ", ln).strip() for ln in text.split("\n"))
+    return "\n\n".join(ln for ln in lines if ln)
+
+
+def entry_html(e) -> str:
+    """The longest text the feed offers: full content when present, else the summary."""
+    best = e.get("summary", "") or ""
+    for c in e.get("content", []) or []:
+        if len(c.get("value", "") or "") > len(best):
+            best = c["value"]
+    return best
 
 BOILERPLATE = [
     re.compile(r"\s*(Cijeli|Cijelu)\s+\S+\s.*?pro\u010ditajte na\s.*$", re.I | re.S),  # "Cijeli clanak ... procitajte na Kamenjar ."
@@ -173,7 +190,7 @@ def fetch(cfg, per_feed):
                 "image": "" if google else image_of(e),
                 "published": pub.isoformat(),
                 "title": title,
-                "summary": "" if google else short(tidy_summary(clean(e.get("summary", ""))), SUMMARY_CHARS),
+                "summary": "" if google else short(tidy_summary(clean_text(entry_html(e))), SUMMARY_CHARS),
             }
             n += 1
             if n >= limit:

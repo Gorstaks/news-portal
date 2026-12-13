@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ edition: 
   const a = allForEdition(edition).find((x) => x.id === id);
   if (!a) return {};
   const url = `${SITE}/${edition}/a/${a.id}/`;
-  const description = a.shownSummary || undefined;
+  const description = a.shownSummary ? a.shownSummary.replace(/\s+/g, " ").slice(0, 300) : undefined;
   const images = a.image ? [a.image] : undefined;
   // link previews on social networks point back to trach.info, not to the publisher
   return {

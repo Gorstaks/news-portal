@@ -21,11 +21,11 @@ export default function EditionPage({ edition, category }: { edition: string; ca
           <EditionSwitcher current={edition} label={ui.edition} editions={editions} category={category} />
         </div>
         <nav className="wrap cats">
-          {cfg.categories.filter((c) => c !== "top").map((c) => (
+          {cfg.categories.map((c) => (
             <Link
               key={c}
-              href={`/${edition}/${c}/`}
-              className={(category ? c === category : c === "politics") ? "active" : ""}
+              href={c === "top" ? `/${edition}/` : `/${edition}/${c}/`}
+              className={(c === "top" ? !category : c === category) ? "active" : ""}
             >
               {ui.categories[c]}
             </Link>

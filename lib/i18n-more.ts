@@ -366,7 +366,7 @@ export const MORE: Record<Exclude<Lang, "en" | "hr" | "fr" | "de">, Strings> = {
     gone: "Ta novica ni več na voljo.",
     home: "Na prvo stran",
     edition: "Izdaja",
-    categories: { business: "Gospodarstvo", tech: "Tehnologija", science: "Znanost", sport: "Šport", politics: "Politika", showbiz: "Šoubiz" },
+    categories: { top: "Naslovnica", business: "Gospodarstvo", tech: "Tehnologija", science: "Znanost", sport: "Šport", politics: "Politika", showbiz: "Šoubiz" },
     footer: "Naslovi in povzetki vodijo do izvirnih izdajateljev in so jim pripisani. Prevodi so samodejni in lahko vsebujejo napake. Brez oglasov in sledenja, nekomercialno.",
     live: { nav: "V živo", title: "Rezultati v živo", liveNow: "V teku", upcoming: "Prihajajoče", finished: "Končano", none: "Ta dan ni tekem.", today: "Danes", lineups: "Postave", formation: "Formacija", stats: "Statistika tekme", events: "Ključni trenutki", commentary: "Komentar", bench: "Rezerve", box: "Statistika igralcev", back: "Vse tekme", updating: "Samodejno osveževanje", error: "Podatki v živo trenutno niso na voljo.", source: "Podatki: ESPN. Komentar je v angleščini.", sports: { soccer: "Nogomet", basketball: "Košarka", hockey: "Hokej na ledu", football: "Ameriški nogomet", baseball: "Baseball" } },
   },

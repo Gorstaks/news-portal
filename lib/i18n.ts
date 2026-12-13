@@ -52,7 +52,7 @@ const BASE = {
     gone: "This story is no longer available.",
     home: "Go to the front page",
     edition: "Edition",
-    categories: { business: "Business", tech: "Technology", science: "Science", sport: "Sport", politics: "Politics", showbiz: "Showbiz" },
+    categories: { top: "Top", business: "Business", tech: "Technology", science: "Science", sport: "Sport", politics: "Politics", showbiz: "Showbiz" },
     footer:
       "Headlines and short summaries are linked to and credited to their original publishers. Translations are automatic and may contain errors. No ads, no tracking, non-commercial.",
     live: { nav: "Live", title: "Live scores", liveNow: "Live now", upcoming: "Upcoming", finished: "Finished", none: "No matches on this day.", today: "Today", lineups: "Lineups", formation: "Formation", stats: "Match stats", events: "Key events", commentary: "Commentary", bench: "Substitutes", box: "Box score", back: "All matches", updating: "Updates automatically", error: "Live data is temporarily unavailable.", source: "Data: ESPN. Commentary is in English.", sports: { soccer: "Football", basketball: "Basketball", hockey: "Ice hockey", football: "American football", baseball: "Baseball" } },
@@ -76,7 +76,7 @@ const BASE = {
     gone: "Ova vijest više nije dostupna.",
     home: "Na naslovnicu",
     edition: "Izdanje",
-    categories: { business: "Gospodarstvo", tech: "Tehnologija", science: "Znanost", sport: "Sport", politics: "Politika", showbiz: "Showbiz" },
+    categories: { top: "Naslovnica", business: "Gospodarstvo", tech: "Tehnologija", science: "Znanost", sport: "Sport", politics: "Politika", showbiz: "Showbiz" },
     footer:
       "Naslovi i kratki sažeci povezani su s izvornim izdavačima i njima pripisani. Prijevodi su automatski i mogu sadržavati pogreške. Bez oglasa i praćenja, neprofitno.",
     live: { nav: "Uživo", title: "Rezultati uživo", liveNow: "Uživo", upcoming: "Najavljeno", finished: "Završeno", none: "Nema utakmica na ovaj dan.", today: "Danas", lineups: "Sastavi", formation: "Formacija", stats: "Statistika utakmice", events: "Ključni događaji", commentary: "Komentar", bench: "Zamjene", box: "Statistika igrača", back: "Sve utakmice", updating: "Automatsko osvježavanje", error: "Podaci uživo trenutno nisu dostupni.", source: "Podaci: ESPN. Komentar je na engleskom.", sports: { soccer: "Nogomet", basketball: "Košarka", hockey: "Hokej", football: "Američki nogomet", baseball: "Bejzbol" } },
@@ -124,7 +124,7 @@ const BASE = {
     gone: "Diese Meldung ist nicht mehr verfügbar.",
     home: "Zur Startseite",
     edition: "Ausgabe",
-    categories: { business: "Wirtschaft", tech: "Technologie", science: "Wissenschaft", sport: "Sport", politics: "Politik", showbiz: "Unterhaltung" },
+    categories: { top: "Top", business: "Wirtschaft", tech: "Technologie", science: "Wissenschaft", sport: "Sport", politics: "Politik", showbiz: "Unterhaltung" },
     footer:
       "Überschriften und Kurzfassungen verlinken auf die ursprünglichen Verlage und sind ihnen zugeordnet. Übersetzungen sind automatisch und können Fehler enthalten. Keine Werbung, kein Tracking, nicht kommerziell.",
     live: { nav: "Live", title: "Live-Ergebnisse", liveNow: "Läuft", upcoming: "Demnächst", finished: "Beendet", none: "Keine Spiele an diesem Tag.", today: "Heute", lineups: "Aufstellungen", formation: "Formation", stats: "Spielstatistik", events: "Wichtige Ereignisse", commentary: "Kommentar", bench: "Ersatzbank", box: "Spielerstatistik", back: "Alle Spiele", updating: "Aktualisiert automatisch", error: "Live-Daten sind vorübergehend nicht verfügbar.", source: "Daten: ESPN. Kommentare sind auf Englisch.", sports: { soccer: "Fußball", basketball: "Basketball", hockey: "Eishockey", football: "American Football", baseball: "Baseball" } },

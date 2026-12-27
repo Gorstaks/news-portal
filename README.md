@@ -1,6 +1,6 @@
 # trach.info
 
-Automatic news portal in English and Croatian. No ads, non-commercial.
+This ad-free site groups English and Croatian headlines by country. Follow the publisher link for the full story and check its date before sharing.
 
 - `scripts/pipeline.py` fetches RSS feeds from `config/sources.json`. Nothing is translated: every story is shown as its publisher
   wrote it. Output: `data/articles.json`.
@@ -52,3 +52,9 @@ Add the edition to `config/sources.json` (name, language, Google News `gn` param
 ## Live sports
 
 /live/ and /live/match/ call ESPN's unofficial public JSON endpoints directly from the visitor's browser and poll while a match is in progress. No key or server is involved. Leagues are listed in lib/espn.ts. Soccer shows lineups with formations, team stats, key events and commentary. Other sports show team stats and box scores.
+
+## Legal disclaimer
+
+Automated aggregation can omit context or repeat outdated headlines. Check the original publisher and date before relying on a story. Third-party articles and images retain their original rights.
+
+This project is provided as is. To the extent permitted by law, the authors and contributors disclaim warranties and liability for harm arising from its use. This notice does not change any applicable license or limit rights that the law protects.
